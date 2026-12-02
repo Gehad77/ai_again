@@ -70,7 +70,7 @@ test('website ordering is closed by default and owner currency persists', async(
 });
 
 test('workspace preferences save centrally and preserve the currency confirmation',async()=>{
- const settings={name:'Cotton Works',language:'ar',currency:'EGP',time_zone:'Asia/Riyadh',
+ const settings={name:'Cotton Works',description:'Cotton clothing',language:'ar',currency:'EGP',time_zone:'Asia/Riyadh',
   low_stock_threshold:4,default_period:'quarter'};
  const save=(p,request=fetch)=>request(base+'/api/settings',{method:'PUT',body:JSON.stringify(p)});
  assert.equal((await save(settings,rawFetch)).status,401);
@@ -78,7 +78,8 @@ test('workspace preferences save centrally and preserve the currency confirmatio
  assert.equal((await save(settings)).status,200);
  const {workspace,settings:saved}=await (await fetch(base+'/api/overview')).json();
  assert.equal(workspace,'Cotton Works');
- const {id,income_tax_rate,assistant_notes,...preferences}=saved;
+ const {id,income_tax_rate,assistant_notes,assistant_policies,...preferences}=saved;
+ assert.deepEqual(assistant_policies,{});
  assert.equal(assistant_notes,'');
  assert.equal(income_tax_rate,null);
  assert.deepEqual(preferences,settings);
@@ -497,7 +498,7 @@ test('storefront orders, customer sessions, social threads and AI policies stay 
    assert.equal(login.status,200);
    assert(login.headers.get('set-cookie').includes('Path=/w/'+slug));
    const owner=sessionCookie(login);
-   assert.equal((await request(path+'/settings/assistant','PUT',{notes:policy},owner)).status,200);
+   assert.equal((await request(path+'/settings/assistant','PUT',{notes:policy,policies:{shipping:item+' delivery',payment:'',returns:''}},owner)).status,200);
    const product=await request(path+'/products','POST',{name:item,category:'Test',public_description:item+' material',price:25,unit_cost:10,stock:6},owner);
    assert.equal(product.status,201);
    assert.equal((await product.json()).id,1000);
@@ -549,7 +550,7 @@ test('storefront orders, customer sessions, social threads and AI policies stay 
    };
    await inStore(await findStore(store.slug),async()=>{assert(await processChatJob());});
    assert.deepEqual(inputs.map(input=>input.catalog.map(product=>product.name)),[[store.item]]);
-   assert.equal(inputs[0].policies,store.policy);
+   assert.equal(inputs[0].policies,store.policy+'\nShipping: '+store.item+' delivery');
    assert.equal(inputs[0].catalog[0].public_description,store.item+' material');
    assert.equal(deliveries.length,1);
    assert.equal(deliveries[0].token,index===0?'Bearer alpha-token':'Bearer beta-token');

@@ -47,7 +47,7 @@ async function handle(req,res,url,route){
   return json(res,201,await createStore(await body(req),{invalid,scrypt}));
  }
  if(route==='/api/store'&&currentStore()&&req.method==='GET'){
-  const {rows:[settings]}=await pool.query('SELECT name,currency,language FROM workspace_settings WHERE id=1');
+  const {rows:[settings]}=await pool.query('SELECT name,description,currency,language FROM workspace_settings WHERE id=1');
   return json(res,200,settings);
  }
  if(route.startsWith('/api/shop/')&&!currentStore()&&process.env.ENABLE_LEGACY_SHOP!=='1')return json(res,410,{error:'Website ordering is closed.'});
@@ -125,8 +125,14 @@ async function handle(req,res,url,route){
  if(route==='/api/settings/assistant'&&req.method==='PUT'){
   const p=await body(req);
   if(typeof p?.notes!=='string'||p.notes.length>5000)invalid('Store policies can be up to 5000 characters.');
-  await pool.query(`INSERT INTO workspace_settings(id,assistant_notes) VALUES(1,$1)
-   ON CONFLICT(id) DO UPDATE SET assistant_notes=EXCLUDED.assistant_notes`,[p.notes.trim()]);
+  const policies=p.policies;
+  const keys=['shipping','payment','returns'];
+  if(policies!==undefined&&(!policies||keys.some(key=>typeof policies[key]!=='string'||policies[key].length>1000)))
+   invalid('Each assistant policy can be up to 1000 characters.');
+  const saved=policies===undefined?null:JSON.stringify(Object.fromEntries(keys.map(key=>[key,policies[key].trim()])));
+  await pool.query(`INSERT INTO workspace_settings(id,assistant_notes,assistant_policies) VALUES(1,$1,COALESCE($2::jsonb,'{}'))
+   ON CONFLICT(id) DO UPDATE SET assistant_notes=EXCLUDED.assistant_notes,
+    assistant_policies=COALESCE($2::jsonb,workspace_settings.assistant_policies)`,[p.notes.trim(),saved]);
   return json(res,200,{ok:true});
  }
  if(route==='/api/settings/tax'&&req.method==='PUT'){
@@ -139,6 +145,7 @@ async function handle(req,res,url,route){
  if(route==='/api/settings'&&req.method==='PUT'){
   const p=await body(req);
   const name=typeof p?.name==='string'?p.name.trim():'';
+  if(p?.description!==undefined&&(typeof p.description!=='string'||p.description.length>500))invalid('Store description can be up to 500 characters.');
   if(!name||name.length>80||!['ar','en'].includes(p.language)||!timeZones.has(p.time_zone)||
      !Number.isInteger(p.low_stock_threshold)||p.low_stock_threshold<0||p.low_stock_threshold>2147483647||
      !['month','quarter','year'].includes(p.default_period)||!currencies.has(p.currency))invalid('Check the workspace settings.');
@@ -152,8 +159,8 @@ async function handle(req,res,url,route){
     return json(res,400,{error:'Confirm the currency change first.'});
    }
    await client.query(`UPDATE workspace_settings SET name=$1,language=$2,time_zone=$3,
-     low_stock_threshold=$4,default_period=$5,currency=$6 WHERE id=1`,
-     [name,p.language,p.time_zone,p.low_stock_threshold,p.default_period,p.currency]);
+     low_stock_threshold=$4,default_period=$5,currency=$6,description=COALESCE($7,description) WHERE id=1`,
+     [name,p.language,p.time_zone,p.low_stock_threshold,p.default_period,p.currency,p.description?.trim()??null]);
    await client.query('COMMIT');
    return json(res,200,{ok:true});
   }catch(error){await client.query('ROLLBACK');throw error;}

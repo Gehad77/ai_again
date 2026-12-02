@@ -139,7 +139,10 @@ export async function processChatJob(){
    EXISTS(SELECT 1 FROM customers WHERE conversation_id=c.id) AS website_customer,
    COALESCE((SELECT currency FROM workspace_settings WHERE id=1),'USD') AS currency,
    COALESCE((SELECT name FROM workspace_settings WHERE id=1),'Relay store') AS business,
-   COALESCE((SELECT assistant_notes FROM workspace_settings WHERE id=1),'') AS policies,
+   COALESCE((SELECT concat_ws(E'\\n',NULLIF(assistant_notes,''),
+     'Shipping: '||NULLIF(assistant_policies->>'shipping',''),
+     'Payment: '||NULLIF(assistant_policies->>'payment',''),
+     'Returns: '||NULLIF(assistant_policies->>'returns','')) FROM workspace_settings WHERE id=1),'') AS policies,
    EXISTS(SELECT 1 FROM messages WHERE id=$2 AND created_at>NOW()-INTERVAL '10 minutes') AS recent_message
    FROM conversations c LEFT JOIN social_threads t ON t.conversation_id=c.id
    LEFT JOIN chat_analysis a ON a.conversation_id=c.id WHERE c.id=$1`,[job.conversation_id,job.message_id]);

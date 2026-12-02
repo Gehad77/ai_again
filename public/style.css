@@ -477,3 +477,25 @@ button:disabled { cursor:default; }
  .channel-row { gap:10px; padding:12px; }
  .channel-actions { gap:8px; }
 }
+
+#workspace-form .settings,
+.settings:has(#assistant-settings) { border-radius:11px; box-shadow:none; }
+#workspace-form .settings-business > label {
+ display:grid; align-items:start; gap:6px; min-height:0; padding-block:9px; border:0;
+}
+#workspace-form .settings-business :is(input[name="name"],textarea) { width:100%; }
+#workspace-form .settings-row { padding-block:9px; }
+.settings-row small,.policy-row small { color:var(--muted); font-size:.9rem; margin-block-start:2px; }
+#assistant-settings { margin-block-end:0; gap:0; }
+.policy-row { border-block-end:1px solid var(--border); }
+.policy-row summary {
+ cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+ gap:10px; min-width:0; padding:12px 0; list-style:none;
+}
+.policy-row summary::-webkit-details-marker { display:none; }
+.policy-edit {
+ flex:none; border:1px solid #aac9b5; border-radius:7px; padding:5px 12px; color:var(--green); font-weight:650;
+}
+.policy-row[open] .policy-edit { background:#e9f3eb; }
+#assistant-settings .policy-input { margin-block-end:12px; }
+#assistant-settings > button { margin-block-start:14px; }

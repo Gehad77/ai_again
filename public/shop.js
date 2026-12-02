@@ -3,7 +3,7 @@ const workspacePath=location.pathname.match(/^\/w\/[^/]+/)?.[0]??'';
 const root=document.querySelector('#shop');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=formatMoney;
-let storeName='Men El Chat';
+let storeName='Men El Chat',storeDescription='';
 async function api(path,options){const r=await fetch(workspacePath+'/api/shop/'+path,options);const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d;}
 const post=(path,data)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
 let customer,products=[],timer,lastMessages='';
@@ -31,7 +31,7 @@ function show(){
   <a class="brand" href="./shop" data-user-content>${esc(storeName)}</a>
   <div class="shop-jump"><a class="site-button" href="#shop-catalog">Browse products</a><button id="customer-signout">Sign out</button></div>
  </header>
- <div class="heading storefront-hero"><h1>Find your next favorite</h1><p>Browse the catalog or ask the store about a product.</p>
+ <div class="heading storefront-hero"><h1>Find your next favorite</h1>${storeDescription?`<p data-user-content>${esc(storeDescription)}</p>`:'<p>Browse the catalog or ask the store about a product.</p>'}
   <button type="button" class="primary" id="shop-hero-chat">Open chat</button>
  </div>
  <section id="shop-catalog">
@@ -79,7 +79,7 @@ function showError(e){const target=document.querySelector('#customer-reply [role
 function publicStore(){
  root.innerHTML=`<header class="shop-header"><a class="brand" href="./shop" data-user-content>${esc(storeName)}</a>
  <div class="shop-jump"><a class="site-button" href="./shop?account=signin">Sign in</a><a class="site-button primary" href="./shop?account=signup">Create customer account</a></div></header>
- <div class="heading storefront-hero"><h1>Find your next favorite</h1><p>Browse the catalog or ask the store about a product.</p></div>
+ <div class="heading storefront-hero"><h1>Find your next favorite</h1>${storeDescription?`<p data-user-content>${esc(storeDescription)}</p>`:'<p>Browse the catalog or ask the store about a product.</p>'}</div>
  <h2>Available products</h2><div class="shop-products storefront-catalog">
  ${products.map(p=>`<article class="card shop-product">
  <div class="shop-product-icon" aria-hidden="true">${esc(p.emoji)}</div><h3 data-user-content>${esc(p.name)}</h3><p class="store-product-price"><bdi>${money(p.price)}</bdi></p>${p.public_description?`<p data-user-content>${esc(p.public_description)}</p>`:''}
@@ -91,6 +91,7 @@ async function boot(){try{if(location.hostname.endsWith('github.io')){root.inner
  const settings=await response.json();
  if(!response.ok)throw Error(settings.error);
  storeName=settings.name;
+ storeDescription=settings.description??'';
  setCurrency(settings.currency);
  setLanguage(settings.language??language);
  document.title=storeName+' · Men El Chat';

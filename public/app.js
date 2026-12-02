@@ -62,25 +62,35 @@ function settings(){
  const prefs=state.data.settings;
  const names=new Intl.DisplayNames([locale()],{type:'currency'});
  const options=[...currencies].sort((a,b)=>names.of(a).localeCompare(names.of(b),locale()));
+ const row=(label,help,control)=>`<label class="settings-row"><span><strong>${label}</strong><small>${help}</small></span>${control}</label>`;
+ const policy=(key,label,help)=>`<details class="policy-row"><summary><span><strong>${label}</strong><small>${help}</small></span><span class="policy-edit">Edit</span></summary>
+  <label class="policy-input"><span>${label}</span><textarea name="${key}" maxlength="1000" rows="3">${esc(prefs.assistant_policies?.[key]??'')}</textarea></label></details>`;
  return `<div class="heading"><h1>Settings</h1></div><form id="workspace-form" class="settings-stack">
- <section class="card settings"><h2>Business information</h2>
- <label>Business name<input name="name" value="${esc(prefs.name)}" maxlength="80" required></label></section>
+ <section class="card settings settings-business"><h2>Business information</h2>
+ <label>Business name<input name="name" value="${esc(prefs.name)}" maxlength="80" required></label>
+ <label>Store description<textarea name="description" maxlength="500" rows="3" placeholder="A short description of your store">${esc(prefs.description??'')}</textarea><small>Shown to customers on your storefront.</small></label></section>
  <section class="card settings"><h2>General settings</h2>
- <label>Language<select name="language"><option value="en" ${language==='en'?'selected':''}>English</option><option value="ar" ${language==='ar'?'selected':''}>العربية</option></select></label>
- <label>Currency <select name="currency">${options.map(code=>`<option value="${code}" ${currency===code?'selected':''}>${esc(names.of(code))} (${code})</option>`).join('')}</select></label>
- <label>Report time zone<select name="time_zone">${[...timeZones].map(zone=>`<option ${zone===prefs.time_zone?'selected':''}>${zone}</option>`).join('')}</select></label>
+ ${row('Language','Language used on your dashboard and storefront.',`<select name="language"><option value="en" ${language==='en'?'selected':''}>English</option><option value="ar" ${language==='ar'?'selected':''}>العربية</option></select>`)}
+ ${row('Currency','Used for prices and reports.',`<select name="currency">${options.map(code=>`<option value="${code}" ${currency===code?'selected':''}>${esc(names.of(code))} (${code})</option>`).join('')}</select>`)}
+ ${row('Report time zone','Used to determine dates in reports.',`<select name="time_zone" dir="ltr">${[...timeZones].map(zone=>`<option ${zone===prefs.time_zone?'selected':''}>${zone}</option>`).join('')}</select>`)}
  </section>
  <section class="card settings"><h2>Reports and inventory</h2>
- <label>Default report period<select name="default_period">${[['month','Monthly'],['quarter','Quarterly'],['year','Yearly']].map(([id,label])=>`<option value="${id}" ${id===prefs.default_period?'selected':''}>${label}</option>`).join('')}</select></label>
- <label>Low-stock alert threshold<input name="low_stock_threshold" type="number" value="${prefs.low_stock_threshold}" min="0" max="2147483647" step="1" required></label>
+ ${row('Default report period','Period shown when you open reports.',`<select name="default_period">${[['month','Monthly'],['quarter','Quarterly'],['year','Yearly']].map(([id,label])=>`<option value="${id}" ${id===prefs.default_period?'selected':''}>${label}</option>`).join('')}</select>`)}
+ ${row('Low-stock alert threshold','Show an alert when stock reaches this level.',`<input name="low_stock_threshold" type="number" value="${prefs.low_stock_threshold}" min="0" max="2147483647" step="1" required>`)}
  <p id="currency-change-note" hidden><label><span><input name="confirm" type="checkbox"> I confirm the currency applies to existing records.</span></label>
  <small>Existing amounts retain their numbers and are shown in the selected currency. No exchange-rate conversion is applied.</small></p>
  <button class="primary">Save settings</button><p role="alert" class="form-error"></p></section></form>
  ${workspacePath==='/w/men-el-chat-demo'&&!state.data.products.length?'<section class="card recent settings"><h2>Clothing store demo</h2><p>Load sample products, inventory, paid orders, expenses, and targets in Egyptian pounds.</p><button type="button" class="primary" id="load-clothing-demo">Load clothing demo</button><p class="form-error" role="alert"></p></section>':''}
  <section class="card recent settings"><h2>Assistant information</h2>
  <p>Add shipping, payments, returns and approved answers for this store. Use public business information only.</p>
- <form id="assistant-settings" class="settings-stack"><label>Store policies<textarea name="notes" maxlength="5000" rows="6">${esc(prefs.assistant_notes??'')}</textarea></label>
+ <form id="assistant-settings" class="settings-stack">
+ ${policy('shipping','Shipping information','Delivery areas, rates and estimated times.')}
+ ${policy('payment','Payment information','Payment methods you accept.')}
+ ${policy('returns','Returns and exchanges','Conditions and deadlines for returns or exchanges.')}
+ <details class="policy-row"><summary><span><strong>Store policies</strong><small>Additional notes and approved answers.</small></span><span class="policy-edit">Edit</span></summary>
+ <label class="policy-input">Store policies<textarea name="notes" maxlength="5000" rows="5">${esc(prefs.assistant_notes??'')}</textarea></label></details>
  <button type="submit" class="primary">Save assistant information</button><p class="form-error" role="alert"></p></form></section>`;
+
 }
 const chatChannels=['WhatsApp','Instagram','Messenger','Website'];
 const allChatChannels=['All channels',...chatChannels];
@@ -391,8 +401,9 @@ if(state.page==='settings'){
   event.preventDefault();
   const button=assistant.querySelector('button');
   button.disabled=true;
+  const {notes,shipping,payment,returns}=Object.fromEntries(new FormData(assistant));
   try{
-   await api('/api/settings/assistant',{method:'PUT',body:JSON.stringify({notes:assistant.elements.notes.value})});
+   await api('/api/settings/assistant',{method:'PUT',body:JSON.stringify({notes,policies:{shipping,payment,returns}})});
    await refreshBusiness('Assistant information saved');
   }catch(error){assistant.querySelector('[role=alert]').textContent=error.message;button.disabled=false;}
  };

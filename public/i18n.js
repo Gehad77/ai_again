@@ -166,6 +166,23 @@ Check which channels receive messages and where the assistant can reply.|شوف�
 Connect this account to receive messages here.|اربطي الحساب علشان رسائله تظهر هنا.
 Send a test message from a customer account.|ابعتي رسالة اختبار من حساب عميل.
 Technical setup for Meta channels|الإعداد التقني لقنوات ميتا
+Store description|وصف النشاط
+A short description of your store|وصف قصير عن متجرك
+Shown to customers on your storefront.|الوصف ده بيظهر للعملاء على واجهة المتجر.
+Language used on your dashboard and storefront.|لغة الداشبورد وواجهة المتجر.
+Used for prices and reports.|العملة المستخدمة في الأسعار والتقارير.
+Used to determine dates in reports.|بتحدد التاريخ في التقارير.
+Period shown when you open reports.|الفترة اللي بتظهر أول ما تفتحي التقارير.
+Show an alert when stock reaches this level.|بيظهر تنبيه لما المخزون يوصل للحد ده.
+Shipping information|معلومات الشحن
+Delivery areas, rates and estimated times.|مناطق التوصيل وتكلفته والمدة المتوقعة.
+Payment information|معلومات الدفع
+Payment methods you accept.|طرق الدفع اللي بتقبليها.
+Returns and exchanges|الاستبدال والاسترجاع
+Conditions and deadlines for returns or exchanges.|الشروط والمدة المتاحة للاستبدال أو الاسترجاع.
+Additional notes and approved answers.|ملاحظات إضافية وإجابات معتمدة للمساعد.
+Store description can be up to 500 characters.|وصف النشاط ممكن يكون لحد ٥٠٠ حرف.
+Each assistant policy can be up to 1000 characters.|كل سياسة ممكن تكون لحد ١٠٠٠ حرف.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد
