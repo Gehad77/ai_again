@@ -126,6 +126,8 @@ Find your next favorite|اختاري اللي يناسبك
 Browse the catalog or ask the store about a product.|تصفّحي المنتجات أو اسألي المتجر عن اللي محتاجاه.
 Browse products|تصفّحي المنتجات
 Open chat|افتحي الشات
+Close chat|اقفلي الشات
+Sign in to chat|سجّلي الدخول للشات
 Website chat|شات الموقع
 Ask about a product, delivery, or your order…|اسألي عن منتج أو الشحن أو طلبك…
 Send message ↗|ابعتي رسالة

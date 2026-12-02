@@ -372,3 +372,40 @@ button:disabled { cursor:default; }
  .overview-grid { gap:12px; }
  .inbox-layout .messages { min-height:220px; }
 }
+
+/* Catalog and floating storefront chat */
+.shop-shell:has(.storefront-catalog) { padding-block-end:72px; }
+.shop-shell .storefront-hero { text-align:center; padding-block:clamp(22px,5vw,58px); }
+.storefront-catalog.shop-products {
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));
+}
+.storefront-catalog .shop-product { display:flex; flex-direction:column; min-width:0; }
+.storefront-catalog .shop-product-icon {
+ display:grid; place-items:center; min-height:94px; margin-block-end:12px;
+ background:linear-gradient(135deg,#e7f3e9,#f3f7ef); border-radius:11px;
+}
+.storefront-catalog .shop-product form { margin-block-start:auto; }
+.store-product-price { margin:0; font-weight:750; color:var(--green); font-size:1.1rem; }
+.shop-chat-launcher {
+ position:fixed; z-index:5; inset-inline-end:max(16px,env(safe-area-inset-right));
+ inset-block-end:max(16px,env(safe-area-inset-bottom));
+ box-shadow:0 8px 22px #163f2438;
+}
+.store-chat-panel[hidden] { display:none; }
+.store-chat-panel {
+ position:fixed; z-index:6; inset-inline-end:16px; inset-block-end:68px;
+ display:flex; flex-direction:column; width:min(430px,calc(100% - 32px));
+ max-height:min(620px, calc(100dvh - 84px)); overflow:auto;
+ box-shadow:0 14px 55px #163f2440;
+}
+.store-chat-panel .card-head { align-items:center; padding:12px 16px; background:#1b5e3b; color:white; }
+.store-chat-panel .card-head h2 { margin:0; }
+.store-chat-panel .card-head button { min-height:32px; padding:2px 10px; color:#1b5e3b; }
+.store-chat-panel .messages { flex:1 0 150px; height:auto; min-height:150px; padding:12px; }
+.store-chat-panel form { padding:12px 16px; }
+.store-chat-panel textarea { min-height:56px; margin:4px 0; }
+.store-chat-panel .form-error:empty { display:none; }
+.store-chat-panel .shop-orders { padding:8px 16px; }
+@media(prefers-reduced-motion:no-preference) {
+ .store-chat-panel:not([hidden]) { animation:appear .22s ease-out; }
+}
