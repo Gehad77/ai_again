@@ -121,6 +121,15 @@ Add OPENAI_API_KEY on Render.|ضيفي OPENAI_API_KEY في Render.
 Wait a minute before checking again.|استني دقيقة قبل إعادة الاختبار.
 OpenAI returned an empty reply.|OpenAI رجّع رد فاضي.
 Could not get a reply from OpenAI.|مقدرناش نستقبل رد من OpenAI.
+Men El Chat|من الشات
+Find your next favorite|اختاري اللي يناسبك
+Browse the catalog or ask the store about a product.|تصفّحي المنتجات أو اسألي المتجر عن اللي محتاجاه.
+Browse products|تصفّحي المنتجات
+Open chat|افتحي الشات
+Website chat|شات الموقع
+Ask about a product, delivery, or your order…|اسألي عن منتج أو الشحن أو طلبك…
+Send message ↗|ابعتي رسالة
+Your orders will appear here.|طلباتك هتظهر هنا.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد
@@ -644,6 +653,7 @@ export function translate(text){
  if(match&&translations.has(match[1]))return text.replace(value,translations.get(match[1])+' ('+match[2]+')');
  const dynamic=[
   [/^Based on paid sales, recorded expenses and inventory write-offs\. (.+) · (.+)\.$/,(_,code,zone)=>'الحساب بناءً على المبيعات المدفوعة والمصاريف وإهلاك المخزون. '+code+' · '+zone+'.'],
+  [/^(\d+) available$/,(_,n)=>n+' متاح'],
   [/^(\d+) paid units$/,(_,n)=>n+' قطعة مدفوعة'],
   [/^Recorded spending for (.+)\. Change the report period above to see another month, quarter, or year\.$/,(_,p)=>'المصروفات المسجّلة للفترة '+p+'. غيّري فترة التقرير لاختيار شهر أو ربع سنة أو سنة.'],
   [/^Margin after linked costs (.+)$/,( _,n)=>'هامش الربح بعد المصاريف المرتبطة '+n],
