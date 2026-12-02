@@ -507,6 +507,11 @@ export function warehousePage(data,esc){
   const month=businessDate(undefined,data.settings?.time_zone).slice(0,7);
   const moves=data.movements??[];
   const withdrawn=moves.reduce((sum,move)=>move.delta<0&&businessDate(move.date,data.settings?.time_zone).startsWith(month)?sum-move.delta:sum,0);
+  const lastMovement=new Map();
+  for(const move of moves){
+    const previous=lastMovement.get(move.product_id);
+    if(!previous||new Date(move.date)>new Date(previous.date))lastMovement.set(move.product_id,move);
+  }
   const cell=(label,value)=>`<td role="cell" data-label="${esc(translate(label))}"><span>${value}</span></td>`;
   return `<div class="heading"><h1>Warehouse</h1><p>Check stock, add or remove units, and review movement history.</p></div>
   <div class="metrics">
@@ -528,17 +533,18 @@ export function warehousePage(data,esc){
     </form>
     <div id="warehouse-stock-count" class="expense-filter-summary" role="status"></div>
     <div class="table-wrap warehouse-table"><table role="table"><thead role="rowgroup"><tr role="row">
-      <th>Product</th><th>Stock</th><th>Stock alert threshold</th><th>Selling price</th><th>Unit cost</th><th>Actions</th>
+      <th>Product</th><th>Stock</th><th>Stock alert threshold</th><th>Selling price</th><th>Unit cost</th><th>Last movement</th><th>Actions</th>
     </tr></thead><tbody role="rowgroup">
     ${data.products.map(p => `<tr role="row" data-warehouse-stock="${p.id}">
       ${cell('Product',`<b data-user-content>${esc(p.name)}</b><small data-user-content>${esc(p.category)}</small>`)}
-      ${cell('Stock',p.stock+(p.stock===0?' <span class="badge amber">Out of stock</span>':isLowStock(p,data.settings)?' <span class="badge amber">Low stock</span>':''))}
+      ${cell('Stock',p.stock+(p.stock===0?' <span class="badge stock-empty">Out of stock</span>':isLowStock(p,data.settings)?' <span class="badge amber">Low stock</span>':' <span class="badge green">In stock</span>'))}
       ${cell('Stock alert threshold',stockAlertThreshold(p,data.settings)+(p.stock_alert_threshold==null?' <small>Workspace default</small>':''))}
       ${cell('Selling price',usd(p.price))}
       ${cell('Unit cost',p.unit_cost==null?'Unset':usd(p.unit_cost))}
+      ${cell('Last movement',lastMovement.has(p.id)?`<bdi>${esc(businessDate(lastMovement.get(p.id).date,data.settings?.time_zone))}</bdi> <small>${kinds[lastMovement.get(p.id).kind]??''}</small>`:'—')}
       ${cell('Actions',`<div class="expense-actions"><button data-edit-product="${p.id}">Edit product</button><button data-stock-product="${p.id}">Adjust stock</button></div>`)}
     </tr>`).join('')}
-    <tr id="warehouse-stock-empty" role="row" hidden><td colspan="6">No products match these filters.</td></tr>
+    <tr id="warehouse-stock-empty" role="row" hidden><td colspan="7">No products match these filters.</td></tr>
     </tbody></table></div>
   </section>
   ${restockPlan(data,esc)}

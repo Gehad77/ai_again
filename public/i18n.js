@@ -130,6 +130,22 @@ Website chat|شات الموقع
 Ask about a product, delivery, or your order…|اسألي عن منتج أو الشحن أو طلبك…
 Send message ↗|ابعتي رسالة
 Your orders will appear here.|طلباتك هتظهر هنا.
+Sales and customers|البيع والعملاء
+Inventory|المخزون
+Accounts|الحسابات
+Tools and settings|الأدوات والإعدادات
+Messages|الرسائل
+Paid sales this month|المبيعات المدفوعة هذا الشهر
+Orders this month|طلبات هذا الشهر
+Sales in the last 7 days|المبيعات آخر ٧ أيام
+Top products this month|أعلى المنتجات بيعًا هذا الشهر
+No paid orders this month.|مفيش طلبات مدفوعة الشهر ده.
+No paid sales in this period.|مفيش مبيعات مدفوعة في الفترة دي.
+Assistant replies failed|ردود المساعد اللي حصل فيها خطأ
+Search conversations|ابحثي في المحادثات
+No matching conversations.|مفيش محادثات مطابقة للبحث.
+Last movement|آخر حركة
+In stock|متوفر
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد

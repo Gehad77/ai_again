@@ -1,7 +1,8 @@
+import {overview} from './overview.js';
 import { contextGuide, guidePage } from './guide.js';
 import { currency, formatMoney, language, localize, locale, setCurrency, setLanguage, translate } from './i18n.js';
 import { businessDate, currencies, defaultReportPeriod, expenseCategoryName, financeCsv, financials, isIncomeTaxCategory, isInPeriod, isLowStock, reviewExpenses, stockAlertThreshold, timeZones } from './business-model.js';
-import { bindPricingCalculator, bindSalesTargets, bindWarehouseFilters, businessProfile, cashPage, expensePage, pricingPage, stockDialog, taxPage, todayActions, warehousePage, warehouseSummary } from './business-view.js';
+import { bindPricingCalculator, bindSalesTargets, bindWarehouseFilters, businessProfile, cashPage, expensePage, pricingPage, stockDialog, taxPage, warehousePage } from './business-view.js';
 import { analyze } from './analytics.js';
 const workspacePath=location.pathname.match(/^\/w\/[^/]+/)?.[0]??'';
 const staticSite=location.hostname.endsWith('github.io');
@@ -15,7 +16,6 @@ const badge=s=>`<span class="badge ${s==='High intent'||s==='Converted'||s==='Pu
 const filtered=()=>state.data.conversations.filter(c=>(state.filter==='All channels'||c.channel===state.filter)&&`${c.name} ${c.product}`.toLowerCase().includes(state.search.toLowerCase()));
 function table(){return `<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Channel</th><th>Product interest</th><th>Buying signal</th><th>Status</th><th></th></tr></thead><tbody>${filtered().map(c=>`<tr data-chat="${c.id}" tabindex="0"><td><div class="person"><span class="avatar" style="background:${c.color}">${esc(c.initials)}</span><span><b data-user-content>${esc(c.name)}</b><small></small></span></div></td><td>${channel(c.channel)} ${c.channel}</td><td>${esc(c.product)}</td><td>${badge(c.intent)}</td><td><span class="dot ${c.status==='AI handling'?'purple':''}"></span>${c.status}</td><td>↗</td></tr>`).join('')||'<tr><td colspan="6">No conversations match your search.</td></tr>'}</tbody></table></div>`;}
 function filters(){return `<div class="filters"><div class="tabs">${['All channels','WhatsApp','Instagram','Messenger','Website'].map(x=>`<button class="${state.filter===x?'active':''}" data-filter="${x}">${x==='All channels'?'':channel(x)}${x}</button>`).join('')}</div><input id="search" placeholder="⌕ Search conversations" value="${esc(state.search)}" aria-label="Search conversations"></div>`;}
-function overview(){return `<div class="heading"><h1>Business overview</h1></div><div class="top-actions">${state.data.products.length?'<button class="primary" data-create="order">Record sale</button>':''}<button ${state.data.products.length?'':'class="primary"'} data-create="product">+ Add product</button><button data-go="expenses" data-jump="business-expense">Record expense</button><button data-go="inbox">View inbox ↗</button><button id="export">↗ Export report</button></div>${todayActions(state.data)}<div class="metrics">${[['Total conversations',String(state.data.conversations.length),'Social and account history','↗','mint'],['Interested customers',String(state.data.conversations.filter(c=>c.intent==='High intent').length),'Customers showing high buying intent','♧','lavender'],['Paid orders',String((state.data.orders||[]).filter(o=>o.status==='Paid').length),'Confirmed order records','▣','peach'],['Needs your attention',String(state.data.conversations.filter(c=>c.status==='Needs reply').length),'Conversations waiting for a reply','◷','yellow']].map(([label,n,sub,icon,color])=>`<article class="metric"><div>${label}<span class="metric-icon ${color}">${icon}</span></div><strong>${n}</strong><small>${sub}</small></article>`).join('')}</div>${warehouseSummary(state.data,esc)}<section class="card recent"><div class="card-head"><div><h2>Recent conversations</h2></div><button data-go="inbox">View inbox ↗</button></div>${filters()}${table()}</section>`;}
 function products(){return `<div class="heading"><h1>Product catalog</h1></div><button class="primary create-action" data-create="product">+ Add product</button><div class="product-grid">${state.data.products.map(p=>`<article class="card product"><div class="product-art" style="background:${p.color}">${p.emoji}</div><small>${esc(p.category)}</small><h2>${esc(p.name)}</h2><div class="product-bottom"><strong>${money(p.price)}</strong>${badge(p.stock<10?'Low stock':p.stock+' in stock')}</div><p>${state.data.conversations.filter(c=>c.product===p.name).length} customer inquiries · ${(state.data.orders||[]).filter(o=>o.product_id===p.id&&o.status==='Paid').reduce((s,o)=>s+o.quantity,0)} units sold</p><button data-edit-product="${p.id}">Edit product</button></article>`).join('')}</div>`;}
 function customers(){return `<div class="heading"><div class="eyebrow">PEOPLE, NOT JUST LEADS</div><h1>Meet your customers.</h1><p>Website customer accounts and conversation activity.</p></div><section class="card recent" id="customer-accounts"></section><section class="card">${filters()}${table()}</section>`;}
 const money=formatMoney;
@@ -139,16 +139,33 @@ async function inbox(){
  const selectedChannel=state.inboxChannel??'All channels';
  const conversations=state.data.conversations.filter(c=>selectedChannel==='All channels'||c.channel===selectedChannel);
  const c=conversations.find(x=>x.id===state.selected)||conversations[0];
- const shell=`<div class="heading"><h1>Social and website inbox</h1><p>Incoming text messages from connected accounts.</p></div>
- <div class="top-actions"><label>Channel <select id="inbox-channel">${allChatChannels.map(name=>`<option value="${name}" ${name===selectedChannel?'selected':''}>${name}</option>`).join('')}</select></label>
- <button id="refresh-inbox">Refresh inbox</button>
- ${c?'<button class="primary" data-create="order">+ Create order from chat</button>':'<button data-go="integrations">Social accounts</button>'}</div>`;
+ const shell=`<div class="heading dashboard-title"><h1>Messages</h1>
+ <div class="inbox-actions"><button id="refresh-inbox">Refresh inbox</button>
+ ${c?'<button class="primary" data-create="order">+ Create order from chat</button>':'<button data-go="integrations">Social accounts</button>'}</div></div>`;
+ const controls=`<div class="inbox-filters"><input id="inbox-search" type="search" aria-label="Search conversations" placeholder="Search conversations">
+ <div class="inbox-channels" role="group" aria-label="Channel">${allChatChannels.map(name=>`<button type="button" data-inbox-channel="${name}" aria-pressed="${name===selectedChannel}">${name}</button>`).join('')}</div></div>`;
  const bindControls=()=>{
-  $('#inbox-channel').onchange=e=>{state.inboxChannel=e.target.value;void inbox().catch(e=>toast(e.message));};
+  document.querySelectorAll('[data-inbox-channel]').forEach(button=>button.onclick=()=>{
+   state.inboxChannel=button.dataset.inboxChannel;state.inboxSearch='';
+   void inbox().catch(e=>toast(e.message));
+  });
+  const search=$('#inbox-search');
+  if(search&&$('#inbox-search-empty')){
+   const apply=()=>{
+    state.inboxSearch=search.value;
+    const query=search.value.trim().toLocaleLowerCase();
+    const threads=[...document.querySelectorAll('.thread')];
+    for(const thread of threads)thread.hidden=!thread.textContent.toLocaleLowerCase().includes(query);
+    $('#inbox-search-empty').hidden=threads.some(thread=>!thread.hidden);
+   };
+   search.value=state.inboxSearch??'';
+   search.oninput=apply;
+   apply();
+  }
   $('#refresh-inbox').onclick=()=>refreshInbox(true);
  };
  if(!c){
-  $('#page').innerHTML=shell+'<p class="notice">No conversations for this channel.</p>';
+  $('#page').innerHTML=shell+controls.replace('<input id="inbox-search" type="search" aria-label="Search conversations" placeholder="Search conversations">','')+'<p class="notice">No conversations for this channel.</p>';
   addContextGuide('inbox');
   bindControls();
   return;
@@ -157,17 +174,17 @@ async function inbox(){
  const messages=await api(`/api/conversations/${c.id}`);
  if(state.page!=='inbox'||state.selected!==c.id||(state.inboxChannel??'All channels')!==selectedChannel)return;
  $('#page').innerHTML=shell+`<div class="inbox-layout card">
- <aside class="threads" aria-labelledby="threads-title"><h2 id="threads-title">Conversations</h2><div class="thread-list">
+ <aside class="threads" aria-labelledby="threads-title"><h2 id="threads-title">Conversations</h2>${controls}<div class="thread-list">
  ${conversations.map(x=>`<button data-chat="${x.id}" class="thread ${x.id===c.id?'selected':''}" ${x.id===c.id?'aria-current="true"':''}>
  <span class="avatar" style="background:${x.color}">${esc(x.initials)}</span><span><b data-user-content>${esc(x.name)}</b>
- <small><span>${esc(x.channel)}</span> · <span>${esc(x.status)}</span></small></span></button>`).join('')}</div></aside>
+ <small><span>${esc(x.channel)}</span> · <span>${esc(x.status)}</span></small></span></button>`).join('')}</div><p id="inbox-search-empty" hidden>No matching conversations.</p></aside>
  <div class="chat"><div class="chat-head"><div class="person"><span class="avatar" style="background:${c.color}">${esc(c.initials)}</span>
  <div><b data-user-content>${esc(c.name)}</b><small><span>${esc(c.channel)}</span>${c.product?` · <span data-user-content>${esc(c.product)}</span>`:''}</small></div></div>
  <select id="status" aria-label="Conversation status">${['Needs reply','AI handling','Converted','Inactive'].map(s=>`<option value="${s}" ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></div>
- <div class="messages" aria-label="Conversation"><div class="chat-date">CONVERSATION</div>
- ${messages.map(m=>`<div class="bubble ${m.role==='customer'?'incoming':'outgoing'}">
+ <div class="messages" aria-label="Conversation">
+ ${messages.map(m=>`<div class="bubble ${m.role==='customer'?'incoming':m.role==='assistant'?'outgoing assistant-bubble':'outgoing'}">
  <small>${m.role==='customer'?esc(c.name):m.role==='agent'?'You':'AI assistant'}</small>
- <div data-user-content dir="auto">${esc(m.body)}</div></div>`).join('')}</div>
+ <div data-user-content dir="auto">${esc(m.body)}</div>${m.created_at?`<time datetime="${esc(m.created_at)}">${new Intl.DateTimeFormat(locale(),{timeStyle:'short',timeZone:state.data.settings?.time_zone}).format(new Date(m.created_at))}</time>`: ''}</div>`).join('')}</div>
  ${chatAnalysisCard(c.id,c.channel)}
  <div class="inbox-orders">${(state.data.orders??[]).filter(o=>o.conversation_id===c.id).map(o=>`<div>Order #${o.id} · ${o.quantity} · ${money(o.quantity*o.unit_price)} · ${esc(o.status)}
  ${o.status==='Pending'?`<button data-confirm-order="${o.id}" class="primary">Confirm payment</button>`:''}</div>`).join('')}</div></div></div>`;
@@ -208,8 +225,9 @@ async function refreshInbox(manual=false){
   if(state.page!=='inbox'||!state.data)return;
   const tracked=data=>JSON.stringify([data.conversations,data.orders,data.chatJobs,data.chatAnalysis]);
   if(manual||tracked(next)!==tracked(state.data)){
-   state.data=next;
    const active=document.activeElement;
+   if(!manual&&active?.matches('#inbox-search,#human-chat-reply textarea'))return;
+   state.data=next;
    if(active?.matches('.thread'))state.focusThread=Number(active.dataset.chat);
    await inbox();
   }
@@ -218,23 +236,27 @@ async function refreshInbox(manual=false){
 }
 const navigationGroups = [
  ['Dashboard', ['overview']],
- ['Store operations', ['products','orders','warehouse','pricing','profile','expenses','cash','taxes','analytics']],
- ['Customer channels', ['inbox','customers','insights','integrations']],
- ['Workspace administration', ['settings','guide']]
+ ['Sales and customers', ['inbox','orders','customers','insights']],
+ ['Inventory', ['products','warehouse','analytics']],
+ ['Accounts', ['profile','expenses','cash','taxes']],
+ ['Tools and settings', ['pricing','guide','integrations','settings']]
 ];
 
+const pageLabels={profile:'Business profile',integrations:'Social accounts',insights:'Customer insights',guide:'Business guide',pricing:'Product pricing',cash:'Cash flow',warehouse:'Stock movements',inbox:'Messages',overview:'Overview'};
+const pageLabel=page=>pageLabels[page]??page[0].toUpperCase()+page.slice(1);
+
 function navigation(){
- const labels={profile:'Business profile',integrations:'Social accounts',insights:'Customer insights',guide:'Business guide',pricing:'Product pricing',cash:'Cash flow'};
+ const counts={inbox:state.data.conversations.filter(chat=>chat.status==='Needs reply').length,orders:(state.data.orders??[]).filter(order=>order.status==='Pending').length};
  return navigationGroups.map(([label,pages])=>`<section class="nav-group">
  ${pages[0]==='overview'?'':`<h2>${label}</h2>`}
  ${pages.map(page=>`<button type="button" data-go="${page}" class="nav-item ${state.page===page?'active':''}"
- ${state.page===page?'aria-current="page"':''}><span aria-hidden="true">${icons[page]}</span>${labels[page]??page[0].toUpperCase()+page.slice(1)}</button>`).join('')}
+ ${state.page===page?'aria-current="page"':''}><span aria-hidden="true">${icons[page]}</span>${pageLabel(page)}${counts[page]?`<span class="nav-count">${counts[page].toLocaleString(locale())}</span>`:''}</button>`).join('')}
  </section>`).join('');
 }
 
 function render(){
  setCurrency(state.data.currency);
- document.title=state.data.workspace+' · Relay';
+ document.title=state.data.workspace+' · Men El Chat';
  $('#app').innerHTML=`
  <aside class="sidebar" id="workspace-sidebar">
   <div class="sidebar-heading">
@@ -243,11 +265,12 @@ function render(){
   </div>
   <div class="workspace"><span class="store-icon" aria-hidden="true">▧</span><b data-user-content>${esc(state.data.workspace)}</b></div>
   <nav id="workspace-nav" aria-label="Workspace navigation">${navigation()}</nav>
+  <div class="workspace-footer"><button id="signout">Sign out</button></div>
  </aside>
  <div class="main">
-  <header><div class="page-path"><span class="breadcrumb" data-user-content>${esc(state.data.workspace)}</span><span class="slash">/</span>${state.page[0].toUpperCase()+state.page.slice(1)}</div>
-   <div class="header-right">${workspacePath?`<a href="${workspacePath}/shop" target="_blank" rel="noopener">Open storefront ↗</a>`:'<a href="/start-store">Create a store</a>'}<button id="signout">Sign out</button></div></header>
-  <main id="page">${state.page==='overview'?overview():state.page==='products'?products():state.page==='orders'?ordersPage():state.page==='profile'?businessProfile(state.data,esc,state.businessYear,state.businessPeriod):state.page==='expenses'?expensePage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='customers'?customers():state.page==='analytics'?analytics():state.page==='integrations'?integrations():state.page==='insights'?customerAnalytics():state.page==='settings'?settings():state.page==='cash'?cashPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='pricing'?pricingPage(state.data,esc):state.page==='warehouse'?warehousePage(state.data,esc):state.page==='taxes'?taxPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='guide'?guidePage():''}</main>
+  <header><div class="page-path">${pageLabel(state.page)}</div>
+   <div class="header-right">${workspacePath?`<a href="${workspacePath}/shop" target="_blank" rel="noopener">Open storefront ↗</a>`:'<a href="/start-store">Create a store</a>'}<button class="primary" data-create="product">+ Add product</button></div></header>
+  <main id="page">${state.page==='overview'?overview(state.data,esc):state.page==='products'?products():state.page==='orders'?ordersPage():state.page==='profile'?businessProfile(state.data,esc,state.businessYear,state.businessPeriod):state.page==='expenses'?expensePage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='customers'?customers():state.page==='analytics'?analytics():state.page==='integrations'?integrations():state.page==='insights'?customerAnalytics():state.page==='settings'?settings():state.page==='cash'?cashPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='pricing'?pricingPage(state.data,esc):state.page==='warehouse'?warehousePage(state.data,esc):state.page==='taxes'?taxPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='guide'?guidePage():''}</main>
  </div>`;
  if(state.page==='inbox')inbox().catch(e=>toast(e.message));
  else addContextGuide(state.page);
