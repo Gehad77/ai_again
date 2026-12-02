@@ -161,6 +161,11 @@ Reports and inventory|التقارير والمخزون
 Setup instructions|خطوات الإعداد
 Configure the webhook and map each Meta account to this store in your hosting environment.|اضبطي عنوان استقبال الرسائل واربطي كل حساب ميتا بالمتجر من إعدادات الاستضافة.
 Enter your costs and calculate to see the result.|اكتبي التكاليف واضغطي «احسبي» عشان تشوفي النتيجة.
+Sales channels|قنوات البيع
+Check which channels receive messages and where the assistant can reply.|شوفي القنوات اللي بتستقبل رسائل واللي المساعد يقدر يرد عليها.
+Connect this account to receive messages here.|اربطي الحساب علشان رسائله تظهر هنا.
+Send a test message from a customer account.|ابعتي رسالة اختبار من حساب عميل.
+Technical setup for Meta channels|الإعداد التقني لقنوات ميتا
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد

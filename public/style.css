@@ -457,3 +457,23 @@ button:disabled { cursor:default; }
  .settings-stack section > label { flex-wrap:wrap; }
  .settings-stack select { min-width:min(160px,100%); }
 }
+
+.channel-row { min-height:76px; border-radius:11px; box-shadow:none; }
+.channel-name { min-width:0; flex:1 1 250px; }
+.channel-name > div { min-width:0; }
+.channel-name small { color:var(--muted); overflow-wrap:anywhere; font-size:.88rem; }
+.channel-name .channel { flex:0 0 38px; height:38px; }
+.channel-name .website { background:#e7eff9; color:#255d86; }
+.channel-states { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.channel-status { padding:4px 10px; border-radius:20px; font-weight:650; font-size:.82rem; }
+.channel-status-ready { background:#e7f4eb; color:#215e3d; }
+.channel-status-waiting { background:#fff3d9; color:#795004; }
+.channel-status-setup { background:#fbe8eb; color:#8c3046; }
+.channel-status-idle { background:#eef1ed; color:#495e52; }
+.channel-actions > :is(button,.site-button) { border-color:#b6cfbe; color:var(--green); }
+.channel-setup summary { cursor:pointer; font-weight:700; }
+.channel-setup { scroll-margin-block-start:85px; }
+@media(max-width:600px) {
+ .channel-row { gap:10px; padding:12px; }
+ .channel-actions { gap:8px; }
+}

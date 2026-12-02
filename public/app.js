@@ -21,28 +21,42 @@ function customers(){return `<div class="heading"><div class="eyebrow">PEOPLE, N
 const money=formatMoney;
 function analytics(){const a=analyze(state.data,{days:state.analyticsDays||0,channel:state.analyticsChannel||'All channels'});const total=a.orders.length;return `<div class="heading"><div class="eyebrow">SALES & INVENTORY INTELLIGENCE</div><h1>Know what sells. Know what’s left.</h1><p>Sales totals use paid orders only. Stock shows current inventory across all channels.</p></div><button class="primary create-action" data-go="inbox">Create orders from inbox ↗</button><div class="analytics-toolbar"><div><label>Sales period <select id="analytics-period"><option value="0">All time</option><option value="7" ${state.analyticsDays===7?'selected':''}>Last 7 days</option><option value="30" ${state.analyticsDays===30?'selected':''}>Last 30 days</option></select></label><label>Channel <select id="analytics-channel">${['All channels','WhatsApp','Instagram','Messenger','Website'].map(c=>`<option ${c===state.analyticsChannel?'selected':''}>${c}</option>`).join('')}</select></label></div><button id="analytics-export">Download product report ↓</button></div><div class="metrics">${[['Units sold',a.units,'Paid quantities in the selected period'],['Products left',a.stock,'Current units available in the store'],['Sales revenue',money(a.revenue),'Paid item totals · excludes tax and shipping'],['Gross profit',money(a.profit),'Revenue minus recorded product costs'],['Paid orders',a.paid.length,'Order records, not chat status'],['Average order',money(a.averageOrder),'Paid revenue divided by paid orders'],['Stock retail value',money(a.stockValue),'Current stock × catalog selling price'],['Low-stock products',a.lowStock.length,'At or below the configured stock threshold']].map(([label,n,sub])=>`<article class="metric"><div>${label}</div><strong>${n}</strong><small>${sub}</small></article>`).join('')}</div><section class="card recent"><div class="card-head"><div><h2>Product performance & stock</h2><p>Inquiries cover all conversation history for the selected channel; sales follow the selected period.</p></div></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock left</th><th>Units sold</th><th>Revenue</th><th>Gross profit</th><th>Inquiries</th><th>Inactive chats</th><th>Price concerns</th></tr></thead><tbody>${a.products.map(p=>`<tr><td><b>${esc(p.name)}</b><small>${esc(p.category)}</small></td><td>${money(p.price)}</td><td>${badge(p.stock+' left')}${isLowStock(p,state.data.settings)?' <span class="badge amber">Restock</span>':''}</td><td>${p.units}</td><td>${money(p.revenue)}</td><td>${money(p.profit)}</td><td>${p.inquiries}</td><td>${p.inactive}</td><td>${p.priceConcerns}</td></tr>`).join('')}</tbody></table></div></section><div class="chart-grid analytics-section"><section class="card"><div class="card-head"><div><h2>Sales by channel</h2><p>Paid order revenue in your selected filters</p></div></div>${['WhatsApp','Instagram','Messenger','Website'].map(c=>{const os=a.paid.filter(o=>o.channel===c);const r=os.reduce((s,o)=>s+o.quantity*o.unit_price,0);return `<div class="demand"><span>${channel(c)}${c}<small>${os.length} paid orders</small></span><div><i style="width:${a.revenue?r/a.revenue*100:0}%"></i></div><b>${money(r)}</b></div>`;}).join('')}</section><section class="card"><div class="card-head"><div><h2>Inventory watchlist</h2><p>Current inventory · all channels</p></div></div>${a.lowStock.length?a.lowStock.map(p=>`<div class="stock-alert"><span class="insight-icon peach">!</span><div><b>${esc(p.name)}</b><p>${p.stock} units left. Review stock before your next promotion.</p></div>${badge('Low stock')}</div>`).join(''):'<p class="stock-alert">All products are above the low-stock threshold.</p>'}<div class="insight-foot">Retail stock value is not inventory cost or realized revenue.</div></section></div><div class="analytics-grid">${[['Pending orders',a.pending,'Awaiting payment; excluded from sales.'],['Refunded orders',a.refunded,'Excluded from paid totals; refund cash flow is not modeled.'],['Cancelled orders',a.cancelled,'Excluded from sales and revenue.']].map(([t,n,d])=>`<article class="card analytics-card"><h2>${t}</h2><strong>${n}</strong><p>${d}</p></article>`).join('')}</div><section class="card recent analytics-section"><div class="card-head"><div><h2>Order ledger <span class="count">${total}</span></h2><p>Trace every sales total back to an order record.</p></div></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Channel</th><th>Quantity</th><th>Item total</th><th>Status</th></tr></thead><tbody>${a.orders.map(o=>`<tr><td>#RL-${String(o.id).padStart(4,'0')}</td><td>${esc(businessDate(o.paid_at??o.date,state.data.settings?.time_zone))}</td><td>${esc(state.data.products.find(p=>p.id===o.product_id)?.name||'Unknown product')}</td><td>${channel(o.channel)}${o.channel}</td><td>${o.quantity}</td><td>${money(o.quantity*o.unit_price)}</td><td>${badge(o.status)}</td></tr>`).join('')||'<tr><td colspan="7">No orders in the selected period and channel.</td></tr>'}</tbody></table></div></section><div class="notice">Changing a chat to “Converted” does not create an order or reduce stock. Gross profit excludes operating expenses. Inactive chats have an unknown outcome, not a confirmed lost sale.</div>`;}
 function integrations(){
- const {socialConfigured, socialActivity=[],aiConfigured,replyChannels=[]}=state.data;
- return `<div class="heading"><h1>Social accounts</h1></div>
+ const {socialConfigured,socialActivity=[],aiConfigured,replyChannels=[],connectedChannels=[]}=state.data;
+ const websitePath=workspacePath?workspacePath+'/shop':'/chat';
+ const status=(label,tone)=>`<span class="channel-status channel-status-${tone}">${label}</span>`;
+ return `<div class="heading"><h1>Sales channels</h1><p>Check which channels receive messages and where the assistant can reply.</p></div>
  <div class="channel-rows">
- <article class="card channel-row"><div class="channel-name">${channel('Website')}<div><h2>Website</h2>
- <small>${state.data.conversations.filter(c=>c.channel==='Website').length} <span>Conversation threads</span></small></div></div>
- <div class="channel-actions">${badge(aiConfigured?'AI replies enabled':'AI replies disabled')}
- <a class="site-button" href="${workspacePath?workspacePath+'/shop':'/chat'}" target="_blank" rel="noopener">Open website chat ↗</a>
- <button type="button" id="check-ai">Test AI connection</button></div><p id="check-ai-status" role="status"></p></article>
- ${['WhatsApp','Instagram','Messenger'].map(c=>{
- const activity=socialActivity.find(row=>row.channel===c);
- const isConfigured=(state.data.connectedChannels??[]).includes(c);
- return `<article class="card channel-row"><div class="channel-name">${channel(c)}<div><h2>${c}</h2>
- <small>${activity?.messages??0} <span>Text messages</span> · ${activity?.conversations??0} <span>Conversation threads</span></small></div></div>
- <div class="channel-actions">${badge(!isConfigured?'Setup required':activity?'Receiving messages':'Waiting for first message')}
- ${badge(replyChannels.includes(c)?'AI replies enabled':'AI replies disabled')}
- ${isConfigured?'':'<a class="site-button" href="#webhook-config">Setup instructions</a>'}</div></article>`;
+ <article class="card channel-row">
+  <div class="channel-name"><span class="channel website" aria-hidden="true">◎</span><div><h2>Website</h2><small><bdi>${esc(location.host+websitePath)}</bdi></small></div></div>
+  <div class="channel-actions"><div class="channel-states">
+   ${status(aiConfigured?'AI replies enabled':'AI replies disabled',aiConfigured?'ready':'idle')}
+  </div><a class="site-button" href="${websitePath}" target="_blank" rel="noopener">Open website chat ↗</a>
+  <button type="button" id="check-ai">Test AI connection</button></div>
+  <p id="check-ai-status" role="status"></p>
+ </article>
+ ${['WhatsApp','Instagram','Messenger'].map(name=>{
+  const activity=socialActivity.find(row=>row.channel===name);
+  const connected=connectedChannels.includes(name);
+  const ai=replyChannels.includes(name)&&connected;
+  const summary=!connected?'Connect this account to receive messages here.':
+   !activity?'Send a test message from a customer account.':'';
+  return `<article class="card channel-row">
+   <div class="channel-name">${channel(name)}<div><h2>${name}</h2>
+    <small>${summary||`${activity.messages.toLocaleString(locale())} <span>Text messages</span> · ${activity.conversations.toLocaleString(locale())} <span>Conversation threads</span>`}</small>
+   </div></div>
+   <div class="channel-actions"><div class="channel-states">
+    ${connected?status(activity?'Receiving messages':'Waiting for first message',activity?'ready':'waiting'):status('Setup required','setup')}
+    ${connected?status(ai?'AI replies enabled':'AI replies disabled',ai?'ready':'idle'):''}
+   </div>${connected?`<button type="button" data-go="inbox" data-channel-inbox="${name}">Messages</button>`:
+    '<button type="button" data-channel-setup>Setup instructions</button>'}</div>
+  </article>`;
  }).join('')}</div>
- <section class="card settings" id="webhook-config"><h2>Webhook address</h2>
- <div class="webhook-address"><code id="webhook-address" dir="ltr" data-user-content>${esc(location.origin)}/api/social/webhook</code>
- <button id="copy-webhook" type="button">Copy address</button></div>
- <p>${socialConfigured?'Subscribe your WhatsApp Business, Instagram or Messenger account in the Meta app settings.':'Configure the webhook and map each Meta account to this store in your hosting environment.'}</p></section>`;
-
+ <details class="card settings channel-setup" id="webhook-config">
+  <summary>Technical setup for Meta channels</summary>
+  <p>${socialConfigured?'Subscribe your WhatsApp Business, Instagram or Messenger account in the Meta app settings.':'Configure the webhook and map each Meta account to this store in your hosting environment.'}</p>
+  <div class="webhook-address"><code id="webhook-address" dir="ltr" data-user-content>${esc(location.origin)}/api/social/webhook</code>
+   <button id="copy-webhook" type="button">Copy address</button></div>
+ </details>`;
 }
 function settings(){
  const prefs=state.data.settings;
@@ -315,6 +329,12 @@ if(checkAi)checkAi.onclick=async()=>{
  }catch(error){status.textContent=translate(error.message);}
  finally{checkAi.disabled=false;}
 };
+document.querySelectorAll('[data-channel-setup]').forEach(button=>button.onclick=()=>{
+ const setup=$('#webhook-config');
+ setup.open=true;
+ jumpToSection(setup.id);
+ setup.querySelector('summary').focus({preventScroll:true});
+});
 const copyWebhook=$('#copy-webhook');
 if(copyWebhook)copyWebhook.onclick=async()=>{
  const code=$('#webhook-address');
@@ -428,6 +448,10 @@ if(stock)openStock(state.data.products.find(p=>p.id===Number(stock.dataset.stock
 const restock=e.target.closest('[data-restock-product]');
 if(restock)openStock(state.data.products.find(p=>p.id===Number(restock.dataset.restockProduct)),Number(restock.dataset.restockUnits));const go=e.target.closest('[data-go]');const chat=e.target.closest('[data-chat]');const f=e.target.closest('[data-filter]');const connect=e.target.closest('.connect');if(go){e.preventDefault();state.page=go.dataset.go;
 if(go.hasAttribute('data-stock-attention'))state.warehouseFilters={...state.warehouseFilters,low:true,query:''};
+if(go.dataset.channelInbox){
+ state.inboxChannel=go.dataset.channelInbox;
+ state.inboxSearch='';
+}
 if(go.hasAttribute('data-open-needs-reply')){
  state.inboxChannel='All channels';
  state.selected=state.data.conversations.find(c=>c.status==='Needs reply')?.id;
@@ -435,7 +459,7 @@ if(go.hasAttribute('data-open-needs-reply')){
 if(go.hasAttribute('data-month-target')){
  state.businessPeriod=businessDate(undefined,state.data.settings?.time_zone).slice(0,7);
  state.businessYear=state.businessPeriod.slice(0,4);
-}history.replaceState(null,'',location.pathname+location.search+(['profile','expenses','settings','taxes','guide','warehouse','pricing','cash','orders'].includes(state.page)?'#'+state.page:''));state.search='';state.filter='All channels';render();if(go.dataset.expenseCategory){
+}history.replaceState(null,'',location.pathname+location.search+(['profile','expenses','settings','taxes','guide','warehouse','pricing','cash','orders','targets','integrations'].includes(state.page)?'#'+state.page:''));state.search='';state.filter='All channels';render();if(go.dataset.expenseCategory){
  const category=$('#business-expense').elements.category;
  category.value=go.dataset.expenseCategory;
  category.dispatchEvent(new Event('input'));
