@@ -2,12 +2,12 @@ import {overview} from './overview.js';
 import { contextGuide, guidePage } from './guide.js';
 import { currency, formatMoney, language, localize, locale, setCurrency, setLanguage, translate } from './i18n.js';
 import { businessDate, currencies, defaultReportPeriod, expenseCategoryName, financeCsv, financials, isIncomeTaxCategory, isInPeriod, isLowStock, reviewExpenses, stockAlertThreshold, timeZones } from './business-model.js';
-import { bindPricingCalculator, bindSalesTargets, bindWarehouseFilters, businessProfile, cashPage, expensePage, pricingPage, stockDialog, taxPage, warehousePage } from './business-view.js';
+import { bindPricingCalculator, bindSalesTargets, bindWarehouseFilters, businessProfile, cashPage, expensePage, pricingPage, stockDialog, targetsPage, taxPage, warehousePage } from './business-view.js';
 import { analyze } from './analytics.js';
 const workspacePath=location.pathname.match(/^\/w\/[^/]+/)?.[0]??'';
 const staticSite=location.hostname.endsWith('github.io');
-const icons={overview:'◫',inbox:'▤',customers:'♧',products:'◇',profile:'▧',expenses:'▤',orders:'▤',cash:'↔',pricing:'≈',warehouse:'▧',analytics:'▥',integrations:'⌘',insights:'▥',taxes:'◇',guide:'?',settings:'⚙'};
-let state={page:location.hash==='#expenses'||location.hash==='#business-expense'?'expenses':['#settings','#taxes','#guide','#pricing','#warehouse','#cash','#orders'].includes(location.hash)?location.hash.slice(1):location.hash==='#business-warehouse'?'warehouse':['#profile','#business-target'].includes(location.hash)?'profile':'overview',filter:'All channels',search:'',selected:1,data:null,businessYear:businessDate().slice(0,4),businessPeriod:businessDate().slice(0,7)};
+const icons={targets:'◉',overview:'◫',inbox:'▤',customers:'♧',products:'◇',profile:'▧',expenses:'▤',orders:'▤',cash:'↔',pricing:'≈',warehouse:'▧',analytics:'▥',integrations:'⌘',insights:'▥',taxes:'◇',guide:'?',settings:'⚙'};
+let state={page:location.hash==='#expenses'||location.hash==='#business-expense'?'expenses':['#settings','#taxes','#guide','#pricing','#warehouse','#cash','#orders','#targets','#integrations'].includes(location.hash)?location.hash.slice(1):location.hash==='#business-warehouse'?'warehouse':['#profile','#business-target'].includes(location.hash)?'profile':'overview',filter:'All channels',search:'',selected:1,data:null,businessYear:businessDate().slice(0,4),businessPeriod:businessDate().slice(0,7)};
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(url,options)=>{const r=await fetch(workspacePath+url,options);const d=await r.json();if(!r.ok)throw Error(d.error);return d;};
 const toast=t=>{$('#toast').textContent=translate(t);$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),3000);};
@@ -22,39 +22,50 @@ const money=formatMoney;
 function analytics(){const a=analyze(state.data,{days:state.analyticsDays||0,channel:state.analyticsChannel||'All channels'});const total=a.orders.length;return `<div class="heading"><div class="eyebrow">SALES & INVENTORY INTELLIGENCE</div><h1>Know what sells. Know what’s left.</h1><p>Sales totals use paid orders only. Stock shows current inventory across all channels.</p></div><button class="primary create-action" data-go="inbox">Create orders from inbox ↗</button><div class="analytics-toolbar"><div><label>Sales period <select id="analytics-period"><option value="0">All time</option><option value="7" ${state.analyticsDays===7?'selected':''}>Last 7 days</option><option value="30" ${state.analyticsDays===30?'selected':''}>Last 30 days</option></select></label><label>Channel <select id="analytics-channel">${['All channels','WhatsApp','Instagram','Messenger','Website'].map(c=>`<option ${c===state.analyticsChannel?'selected':''}>${c}</option>`).join('')}</select></label></div><button id="analytics-export">Download product report ↓</button></div><div class="metrics">${[['Units sold',a.units,'Paid quantities in the selected period'],['Products left',a.stock,'Current units available in the store'],['Sales revenue',money(a.revenue),'Paid item totals · excludes tax and shipping'],['Gross profit',money(a.profit),'Revenue minus recorded product costs'],['Paid orders',a.paid.length,'Order records, not chat status'],['Average order',money(a.averageOrder),'Paid revenue divided by paid orders'],['Stock retail value',money(a.stockValue),'Current stock × catalog selling price'],['Low-stock products',a.lowStock.length,'At or below the configured stock threshold']].map(([label,n,sub])=>`<article class="metric"><div>${label}</div><strong>${n}</strong><small>${sub}</small></article>`).join('')}</div><section class="card recent"><div class="card-head"><div><h2>Product performance & stock</h2><p>Inquiries cover all conversation history for the selected channel; sales follow the selected period.</p></div></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock left</th><th>Units sold</th><th>Revenue</th><th>Gross profit</th><th>Inquiries</th><th>Inactive chats</th><th>Price concerns</th></tr></thead><tbody>${a.products.map(p=>`<tr><td><b>${esc(p.name)}</b><small>${esc(p.category)}</small></td><td>${money(p.price)}</td><td>${badge(p.stock+' left')}${isLowStock(p,state.data.settings)?' <span class="badge amber">Restock</span>':''}</td><td>${p.units}</td><td>${money(p.revenue)}</td><td>${money(p.profit)}</td><td>${p.inquiries}</td><td>${p.inactive}</td><td>${p.priceConcerns}</td></tr>`).join('')}</tbody></table></div></section><div class="chart-grid analytics-section"><section class="card"><div class="card-head"><div><h2>Sales by channel</h2><p>Paid order revenue in your selected filters</p></div></div>${['WhatsApp','Instagram','Messenger','Website'].map(c=>{const os=a.paid.filter(o=>o.channel===c);const r=os.reduce((s,o)=>s+o.quantity*o.unit_price,0);return `<div class="demand"><span>${channel(c)}${c}<small>${os.length} paid orders</small></span><div><i style="width:${a.revenue?r/a.revenue*100:0}%"></i></div><b>${money(r)}</b></div>`;}).join('')}</section><section class="card"><div class="card-head"><div><h2>Inventory watchlist</h2><p>Current inventory · all channels</p></div></div>${a.lowStock.length?a.lowStock.map(p=>`<div class="stock-alert"><span class="insight-icon peach">!</span><div><b>${esc(p.name)}</b><p>${p.stock} units left. Review stock before your next promotion.</p></div>${badge('Low stock')}</div>`).join(''):'<p class="stock-alert">All products are above the low-stock threshold.</p>'}<div class="insight-foot">Retail stock value is not inventory cost or realized revenue.</div></section></div><div class="analytics-grid">${[['Pending orders',a.pending,'Awaiting payment; excluded from sales.'],['Refunded orders',a.refunded,'Excluded from paid totals; refund cash flow is not modeled.'],['Cancelled orders',a.cancelled,'Excluded from sales and revenue.']].map(([t,n,d])=>`<article class="card analytics-card"><h2>${t}</h2><strong>${n}</strong><p>${d}</p></article>`).join('')}</div><section class="card recent analytics-section"><div class="card-head"><div><h2>Order ledger <span class="count">${total}</span></h2><p>Trace every sales total back to an order record.</p></div></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Channel</th><th>Quantity</th><th>Item total</th><th>Status</th></tr></thead><tbody>${a.orders.map(o=>`<tr><td>#RL-${String(o.id).padStart(4,'0')}</td><td>${esc(businessDate(o.paid_at??o.date,state.data.settings?.time_zone))}</td><td>${esc(state.data.products.find(p=>p.id===o.product_id)?.name||'Unknown product')}</td><td>${channel(o.channel)}${o.channel}</td><td>${o.quantity}</td><td>${money(o.quantity*o.unit_price)}</td><td>${badge(o.status)}</td></tr>`).join('')||'<tr><td colspan="7">No orders in the selected period and channel.</td></tr>'}</tbody></table></div></section><div class="notice">Changing a chat to “Converted” does not create an order or reduce stock. Gross profit excludes operating expenses. Inactive chats have an unknown outcome, not a confirmed lost sale.</div>`;}
 function integrations(){
  const {socialConfigured, socialActivity=[],aiConfigured,replyChannels=[]}=state.data;
- return `<div class="heading"><h1>Social accounts</h1><p>Text messages appear in the inbox after the Meta account is connected.</p></div>
- <div class="analytics-grid">${['WhatsApp','Instagram','Messenger'].map(c=>{
+ return `<div class="heading"><h1>Social accounts</h1></div>
+ <div class="channel-rows">
+ <article class="card channel-row"><div class="channel-name">${channel('Website')}<div><h2>Website</h2>
+ <small>${state.data.conversations.filter(c=>c.channel==='Website').length} <span>Conversation threads</span></small></div></div>
+ <div class="channel-actions">${badge(aiConfigured?'AI replies enabled':'AI replies disabled')}
+ <a class="site-button" href="${workspacePath?workspacePath+'/shop':'/chat'}" target="_blank" rel="noopener">Open website chat ↗</a>
+ <button type="button" id="check-ai">Test AI connection</button></div><p id="check-ai-status" role="status"></p></article>
+ ${['WhatsApp','Instagram','Messenger'].map(c=>{
  const activity=socialActivity.find(row=>row.channel===c);
- return `<article class="card integration">${channel(c)}<h2>${c}</h2>
- ${badge(!socialConfigured?'Setup required':activity?'Receiving messages':'Waiting for first message')} ${badge(replyChannels.includes(c)?'AI replies enabled':'AI replies disabled')}
- <dl><dt>Text messages</dt><dd>${activity?.messages??0}</dd><dt>Conversation threads</dt><dd>${activity?.conversations??0}</dd></dl></article>`;
- }).join('')}<article class="card integration"><h2>Website</h2>${badge(aiConfigured?'AI replies enabled':'AI replies disabled')}
- <dl><dt>Conversation threads</dt><dd>${state.data.conversations.filter(c=>c.channel==='Website').length}</dd></dl>
- <a href="${workspacePath?workspacePath+'/shop':'/chat'}" target="_blank" rel="noopener">Open website chat ↗</a><div class="dialog-actions"><button type="button" id="check-ai">Test AI connection</button></div><p id="check-ai-status" role="status"></p></article></div>
- <section class="card settings"><h2>Webhook address</h2>
+ const isConfigured=(state.data.connectedChannels??[]).includes(c);
+ return `<article class="card channel-row"><div class="channel-name">${channel(c)}<div><h2>${c}</h2>
+ <small>${activity?.messages??0} <span>Text messages</span> · ${activity?.conversations??0} <span>Conversation threads</span></small></div></div>
+ <div class="channel-actions">${badge(!isConfigured?'Setup required':activity?'Receiving messages':'Waiting for first message')}
+ ${badge(replyChannels.includes(c)?'AI replies enabled':'AI replies disabled')}
+ ${isConfigured?'':'<a class="site-button" href="#webhook-config">Setup instructions</a>'}</div></article>`;
+ }).join('')}</div>
+ <section class="card settings" id="webhook-config"><h2>Webhook address</h2>
  <div class="webhook-address"><code id="webhook-address" dir="ltr" data-user-content>${esc(location.origin)}/api/social/webhook</code>
  <button id="copy-webhook" type="button">Copy address</button></div>
- <p>${socialConfigured?'Subscribe your WhatsApp Business, Instagram or Messenger account in the Meta app settings.':'Configure META_APP_SECRET and META_VERIFY_TOKEN on the hosting service to enable the webhook.'}</p></section>`;
+ <p>${socialConfigured?'Subscribe your WhatsApp Business, Instagram or Messenger account in the Meta app settings.':'Configure the webhook and map each Meta account to this store in your hosting environment.'}</p></section>`;
+
 }
 function settings(){
  const prefs=state.data.settings;
  const names=new Intl.DisplayNames([locale()],{type:'currency'});
  const options=[...currencies].sort((a,b)=>names.of(a).localeCompare(names.of(b),locale()));
- return `<div class="heading"><h1>Settings</h1></div><section class="card settings"><h2>Workspace preferences</h2>
- <form id="workspace-form" class="business-form">
- <label>Business name<input name="name" value="${esc(prefs.name)}" maxlength="80" required></label>
+ return `<div class="heading"><h1>Settings</h1></div><form id="workspace-form" class="settings-stack">
+ <section class="card settings"><h2>Business information</h2>
+ <label>Business name<input name="name" value="${esc(prefs.name)}" maxlength="80" required></label></section>
+ <section class="card settings"><h2>General settings</h2>
  <label>Language<select name="language"><option value="en" ${language==='en'?'selected':''}>English</option><option value="ar" ${language==='ar'?'selected':''}>العربية</option></select></label>
  <label>Currency <select name="currency">${options.map(code=>`<option value="${code}" ${currency===code?'selected':''}>${esc(names.of(code))} (${code})</option>`).join('')}</select></label>
  <label>Report time zone<select name="time_zone">${[...timeZones].map(zone=>`<option ${zone===prefs.time_zone?'selected':''}>${zone}</option>`).join('')}</select></label>
+ </section>
+ <section class="card settings"><h2>Reports and inventory</h2>
  <label>Default report period<select name="default_period">${[['month','Monthly'],['quarter','Quarterly'],['year','Yearly']].map(([id,label])=>`<option value="${id}" ${id===prefs.default_period?'selected':''}>${label}</option>`).join('')}</select></label>
  <label>Low-stock alert threshold<input name="low_stock_threshold" type="number" value="${prefs.low_stock_threshold}" min="0" max="2147483647" step="1" required></label>
  <p id="currency-change-note" hidden><label><span><input name="confirm" type="checkbox"> I confirm the currency applies to existing records.</span></label>
  <small>Existing amounts retain their numbers and are shown in the selected currency. No exchange-rate conversion is applied.</small></p>
- <button class="primary">Save settings</button><p role="alert" class="form-error"></p></form></section>
+ <button class="primary">Save settings</button><p role="alert" class="form-error"></p></section></form>
  ${workspacePath==='/w/men-el-chat-demo'&&!state.data.products.length?'<section class="card recent settings"><h2>Clothing store demo</h2><p>Load sample products, inventory, paid orders, expenses, and targets in Egyptian pounds.</p><button type="button" class="primary" id="load-clothing-demo">Load clothing demo</button><p class="form-error" role="alert"></p></section>':''}
  <section class="card recent settings"><h2>Assistant information</h2>
  <p>Add shipping, payments, returns and approved answers for this store. Use public business information only.</p>
- <form id="assistant-settings" class="business-form"><label>Store policies<textarea name="notes" maxlength="5000" rows="6">${esc(prefs.assistant_notes??'')}</textarea></label>
+ <form id="assistant-settings" class="settings-stack"><label>Store policies<textarea name="notes" maxlength="5000" rows="6">${esc(prefs.assistant_notes??'')}</textarea></label>
  <button type="submit" class="primary">Save assistant information</button><p class="form-error" role="alert"></p></form></section>`;
 }
 const chatChannels=['WhatsApp','Instagram','Messenger','Website'];
@@ -238,7 +249,7 @@ const navigationGroups = [
  ['Dashboard', ['overview']],
  ['Sales and customers', ['inbox','orders','customers','insights']],
  ['Inventory', ['products','warehouse','analytics']],
- ['Accounts', ['profile','expenses','cash','taxes']],
+ ['Accounts', ['profile','expenses','targets','cash','taxes']],
  ['Tools and settings', ['pricing','guide','integrations','settings']]
 ];
 
@@ -270,7 +281,7 @@ function render(){
  <div class="main">
   <header><div class="page-path">${pageLabel(state.page)}</div>
    <div class="header-right">${workspacePath?`<a href="${workspacePath}/shop" target="_blank" rel="noopener">Open storefront ↗</a>`:'<a href="/start-store">Create a store</a>'}<button class="primary" data-create="product">+ Add product</button></div></header>
-  <main id="page">${state.page==='overview'?overview(state.data,esc):state.page==='products'?products():state.page==='orders'?ordersPage():state.page==='profile'?businessProfile(state.data,esc,state.businessYear,state.businessPeriod):state.page==='expenses'?expensePage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='customers'?customers():state.page==='analytics'?analytics():state.page==='integrations'?integrations():state.page==='insights'?customerAnalytics():state.page==='settings'?settings():state.page==='cash'?cashPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='pricing'?pricingPage(state.data,esc):state.page==='warehouse'?warehousePage(state.data,esc):state.page==='taxes'?taxPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='guide'?guidePage():''}</main>
+  <main id="page">${state.page==='overview'?overview(state.data,esc):state.page==='products'?products():state.page==='orders'?ordersPage():state.page==='targets'?targetsPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='profile'?businessProfile(state.data,esc,state.businessYear,state.businessPeriod):state.page==='expenses'?expensePage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='customers'?customers():state.page==='analytics'?analytics():state.page==='integrations'?integrations():state.page==='insights'?customerAnalytics():state.page==='settings'?settings():state.page==='cash'?cashPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='pricing'?pricingPage(state.data,esc):state.page==='warehouse'?warehousePage(state.data,esc):state.page==='taxes'?taxPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='guide'?guidePage():''}</main>
  </div>`;
  if(state.page==='inbox')inbox().catch(e=>toast(e.message));
  else addContextGuide(state.page);
@@ -325,13 +336,14 @@ $('#workspace-sidebar').onkeydown=event=>{
   navToggle.focus();
  }
 };
-if(['profile','expenses'].includes(state.page))bindBusinessProfile();
+if(['profile','expenses','targets'].includes(state.page))bindBusinessProfile();
 if(state.page==='pricing')bindPricingCalculator(state.data);
 if(state.page==='warehouse')bindWarehouseFilters(state.data,esc,state.warehouseFilters??={});
 if(state.page==='cash')bindCashFlow();
 if(state.page==='taxes'){
  bindReportControls();
- $('[data-download-finance]').onclick=()=>downloadFinanceReport();
+ const download=$('[data-download-finance]');
+ if(download)download.onclick=()=>downloadFinanceReport();
  const form=$('#income-tax-form');
  form.onsubmit=async event=>{
   event.preventDefault();
@@ -640,13 +652,14 @@ function bindCashFlow(){
 
 function bindBusinessProfile(){
  bindSalesTargets(state.data,state.estimateProduct,id=>{state.estimateProduct=id;});
- bindReportControls();
+ if($('#business-period'))bindReportControls();
  const target=$('#business-target');
  const expenseForm=$('#business-expense');
  bindProductGoals();
 
  if(expenseForm){bindExpenseEditing(expenseForm);bindExpenseFilters();}
- $('[data-download-finance]').onclick=()=>downloadFinanceReport();
+ const download=$('[data-download-finance]');
+ if(download)download.onclick=()=>downloadFinanceReport();
 
  target.elements.period.onchange=()=>{
   state.businessPeriod=target.elements.period.value;

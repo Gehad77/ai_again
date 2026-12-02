@@ -115,7 +115,7 @@ function starterTasks(data){
 
 export function pricingPage(data, esc){
   return `<div class="heading"><h1>Product pricing</h1><p>Compare estimates before setting a price in your catalog.</p></div>
-  <section class="card recent business-card"><div class="card-head"><div>
+  <div class="pricing-layout"><section class="card business-card"><div class="card-head"><div>
     <h2>Pricing calculator</h2><p>Use the same period for expected units and planned fixed expenses, such as one month.</p></div></div>
     <form id="pricing-calculator" class="business-form pricing-form">
       <fieldset><legend>1. Build the unit cost</legend>
@@ -143,8 +143,8 @@ export function pricingPage(data, esc){
       <p class="form-error" role="alert"></p>
       <small>Estimates only. Prices, orders and financial reports are not updated.</small>
     </form>
-    <div id="pricing-result"></div>
-  </section>`;
+  </section><section class="card pricing-result-panel" id="pricing-result" aria-live="polite">
+    <p>Enter your costs and calculate to see the result.</p></section></div>`;
 }
 
 function pricingBudget(plan,inputs){
@@ -181,7 +181,7 @@ export function bindPricingCalculator(data){
   const form = document.querySelector('#pricing-calculator');
   const result = document.querySelector('#pricing-result');
   const clear = () => {
-    result.innerHTML = '';
+    result.innerHTML = '<p>Enter your costs and calculate to see the result.</p>';
     form.querySelector('.form-error').textContent = '';
   };
   form.oninput = clear;
@@ -202,7 +202,7 @@ export function bindPricingCalculator(data){
       form.querySelector('.form-error').textContent = 'Enter a selling price greater than zero or a positive cost to calculate a suggested price.';
       return;
     }
-    result.innerHTML=pricingBudget(plan,inputs);
+    result.innerHTML=`<div class="pricing-result-price"><span>Selling price used</span><strong><bdi>${usd(plan.price)}</bdi></strong></div>`+pricingBudget(plan,inputs);
     const heading=result.querySelector('h3');
     heading.tabIndex=-1;
     heading.focus();
@@ -345,6 +345,35 @@ function expenseLedger(data,esc,report,allCategories){
     <tr id="no-matching-expenses" role="row" ${report.expenses.length?'hidden':''}><td colspan="7">No expenses match these filters.</td></tr>
    </tbody></table></div>
   </section>`;
+}
+
+export function targetsPage(data,esc,year,period){
+  const today=businessDate(undefined,data.settings?.time_zone);
+  const month=period.includes('-Q')?year+'-'+String((Number(period.at(-1))-1)*3+1).padStart(2,'0'):
+    period.length===7?period:year+today.slice(4,7);
+  const quarter=quarterFor(month);
+  const monthly=financials(data,month);
+  const quarterly=financials(data,quarter);
+  const monthlyTarget=(data.targets??[]).find(target=>target.period===month);
+  const quarterlyTarget=(data.targets??[]).find(target=>target.period===quarter);
+  const selectedProducts=productTargetReport(data,period.includes('-Q')?quarter:month);
+  const number=value=>value.toLocaleString(locale());
+  const cards=[
+    ['Monthly sales target',month,monthly.revenue,monthlyTarget?.amount,usd,'green'],
+    ['Monthly units target',month,monthly.units,monthlyTarget?.units,number,'blue'],
+    ['Quarterly sales target',quarter,quarterly.revenue,quarterlyTarget?.amount,usd,'orange'],
+    ['Combined product target',period.includes('-Q')?quarter:month,selectedProducts.trackedSold,selectedProducts.target,number,'green']
+  ];
+  return `<div class="heading dashboard-title"><h1>Targets</h1><button class="primary" type="button" data-section="business-target">Edit targets</button></div>
+  <div class="goal-grid">${cards.map(([label,range,value,target,format,tone])=>{
+    const ratio=target?value/target:0;
+    return `<article class="card goal-card goal-${tone}"><header><h2>${label}</h2><bdi>${range}</bdi></header>
+    <div class="goal-values"><strong><bdi>${format(value)}</bdi></strong><span>${target?`<bdi>${format(target)}</bdi> <span>Target</span>`:'No sales target set'}</span></div>
+    ${target?`<progress value="${Math.min(value,target)}" max="${target}" aria-label="${label}"></progress>
+    <div class="goal-values"><bdi>${marginLabel(ratio)}</bdi><span><bdi>${format(Math.max(0,target-value))}</bdi> <span>Remaining</span></span></div>`:''}</article>`;
+  }).join('')}</div>
+  ${salesTargets(data,esc,year,period)}
+  ${productGoals(data,esc,year,period)}`;
 }
 
 function salesTargets(data,esc,year,period){

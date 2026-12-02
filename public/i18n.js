@@ -148,6 +148,19 @@ Search conversations|ابحثي في المحادثات
 No matching conversations.|مفيش محادثات مطابقة للبحث.
 Last movement|آخر حركة
 In stock|متوفر
+Targets|الأهداف
+Target|الهدف
+Remaining|المتبقي
+Edit targets|تعديل الأهداف
+Monthly sales target|هدف المبيعات الشهري
+Monthly units target|هدف عدد القطع الشهري
+Quarterly sales target|هدف المبيعات للربع السنوي
+Business information|معلومات النشاط
+General settings|الإعدادات العامة
+Reports and inventory|التقارير والمخزون
+Setup instructions|خطوات الإعداد
+Configure the webhook and map each Meta account to this store in your hosting environment.|اضبطي عنوان استقبال الرسائل واربطي كل حساب ميتا بالمتجر من إعدادات الاستضافة.
+Enter your costs and calculate to see the result.|اكتبي التكاليف واضغطي «احسبي» عشان تشوفي النتيجة.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد

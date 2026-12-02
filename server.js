@@ -1,4 +1,4 @@
-import {createStore,findStore,publicSignupEnabled,storePrefix} from './stores.js';
+import {createStore,findStore,hasMetaRoute,publicSignupEnabled,storePrefix} from './stores.js';
 import {aiConfigured,checkAiConnection,queueHistory,replyChannels,startChatWorker} from './chat-ai.js';
 import {socialConfigured,socialWebhook} from './social.js';
 import {currencies,defaultSettings,timeZones,validIncomeTaxRate} from './public/business-model.js';
@@ -200,7 +200,7 @@ async function handle(req,res,url,route){
    COALESCE((SELECT json_agg(a) FROM chat_analysis a),'[]') AS "chatAnalysis",
    COALESCE((SELECT json_agg(j) FROM (SELECT conversation_id,state FROM ai_chat_jobs) j),'[]') AS "chatJobs"
    `);
-  return json(res,200,{...data,settings:data.settings??defaultSettings,workspace:data.settings?.name??defaultSettings.name,demo:!currentStore()&&process.env.SEED_DEMO==='1',socialConfigured:socialConfigured(),aiConfigured:aiConfigured(),replyChannels:aiConfigured()?replyChannels():[]});
+  return json(res,200,{...data,settings:data.settings??defaultSettings,workspace:data.settings?.name??defaultSettings.name,demo:!currentStore()&&process.env.SEED_DEMO==='1',socialConfigured:socialConfigured(),connectedChannels:socialConfigured()?['WhatsApp','Instagram','Messenger'].filter(channel=>hasMetaRoute(currentStore()?.slug??'legacy',channel)||(!currentStore()&&data.socialActivity.some(row=>row.channel===channel))):[],aiConfigured:aiConfigured(),replyChannels:aiConfigured()?replyChannels():[]});
  }
  if(route.match(/^\/api\/orders\/\d+\/confirm$/)&&req.method==='POST'){
  const id=Number(route.split('/')[3]);const p=await body(req);if(typeof p.unit_cost!=='number'||!Number.isFinite(p.unit_cost)||p.unit_cost<0||p.unit_cost>9999999999.99)invalid('Enter a valid unit cost.');
