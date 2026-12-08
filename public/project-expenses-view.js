@@ -240,18 +240,22 @@ export async function openProjectExpenses(root,api){
    ${totals.missing||totals.forecastMissing?'<p class="notice">* Partial total. Add the missing monthly exchange rates to include all expenses.</p>':''}
    ${box('External services',`<div class="project-toolbar"><button type="button" class="primary" data-service-new>Add service</button>
     <button type="button" data-copy-month>Copy previous month</button><p data-project-status role="status"></p></div>
-    <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Provider</th><th>Plan name</th><th>Billing frequency</th><th>Original price</th><th>Monthly estimate</th><th>12-month forecast</th><th>Next payment</th><th>Actions</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Provider</th><th>Plan name</th><th>Billing frequency</th><th>Current subscription price</th><th>Current monthly estimate</th><th>12-month forecast</th><th>Next payment</th><th>Actions</th></tr></thead><tbody>
     ${details.services.map(item=>{
      const record=details.records.find(row=>row.service_id===item.id&&row.month===month);
-     const c=record?.snapshot.config??item.config;
-     const estimate=estimateService(c,month,record?.snapshot.usage);
+     const c=item.config;
+     const estimate=estimateService(c,month);
+     const currentEquivalent=convert(estimate.total,rateFor(details,c.currency,month));
+     const paid=record?.paid?record.snapshot:null;
      const annual=Array.from({length:12},(_,offset)=>estimateService(c,nextMonth(month,offset)).total).reduce((a,b)=>a+b,0n);
      const next=c.nextPayment||c.renewal||c.trialEnd||c.expiration;
      return `<tr><td><b data-user-content>${esc(c.name)}</b><small data-user-content>${esc(c.category)}</small></td>
       <td data-user-content>${esc(c.provider)}</td><td data-user-content>${esc(c.plan||'—')}</td><td>${billingModels[c.billing]}</td>
-      <td>${fmt(decimal(c.price),c.currency)}</td><td>${fmt(BigInt(record?.snapshot.estimate??estimate.total),c.currency)}
-      ${c.metrics.map((m,i)=>{
-       const current=record?.snapshot.usage?.[i]??m.current;
+      <td><bdi>${fmt(decimal(c.price),c.currency)}</bdi></td><td><bdi>${fmt(estimate.total,c.currency)}</bdi>
+      ${c.currency===project.currency?'':currentEquivalent===null?'<small>Exchange rate required</small>':
+       `<small><bdi>${fmt(currentEquivalent,project.currency)}</bdi></small>`}
+      ${c.metrics.map(m=>{
+       const current=m.current;
        const result=usageCost(m,current);
        return `<small><bdi data-user-content>${esc(m.unit)}</bdi> <bdi>${esc(current)}${Number(m.monthly)?' / '+esc(m.monthly):''}</bdi>
         ${Number(m.monthly)&&Number(current)>Number(m.monthly)?'<span>Above monthly limit</span>':''} · ${fmt(result.charge,c.currency)}</small>
@@ -259,7 +263,9 @@ export async function openProjectExpenses(root,api){
       }).join('')}</td><td>${fmt(annual,c.currency)}</td><td><bdi>${esc(next||'—')}</bdi></td>
       <td><div class="project-toolbar">${item.archived?'<span>Archived</span>':`
        <button data-service-edit="${item.id}">Edit</button><button data-service-duplicate="${item.id}">Duplicate</button>
-       ${record?.paid?'<span>Paid</span>':`<button data-record-edit="${item.id}">Monthly record</button>`}
+       ${paid?`<div><span>Paid</span> <bdi>${fmt(decimal(paid.actual),paid.paymentCurrency??paid.config.currency)}</bdi>
+        ${paid.converted!=null&&(paid.paymentCurrency??paid.config.currency)!==project.currency?
+         `<small><bdi>${fmt(BigInt(paid.converted),project.currency)}</bdi></small>`:''}</div>`:`<button data-record-edit="${item.id}">Monthly record</button>`}
        <button data-archive-service="${item.id}">Archive</button>`}
        ${c.website?`<a class="site-button" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Provider website</a>`:''}
       </div></td></tr>`;

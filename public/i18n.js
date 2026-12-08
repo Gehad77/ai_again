@@ -348,6 +348,9 @@ Keep it unpaid for an estimate. Choose paid to record a real payment.|اختار
 Use a different price for this month if your bill changed.|لو سعر الخدمة اتغير في الشهر ده، اكتب سعره الجديد هنا.
 Payment currency|عملة الدفع
 Enter what you actually paid, in the payment currency.|اكتب المبلغ اللي دفعته فعلاً بعملة الدفع.
+Current subscription price|سعر الاشتراك الحالي
+Current monthly estimate|التقدير الشهري الحالي
+Exchange rate required|سعر الصرف مطلوب
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد
