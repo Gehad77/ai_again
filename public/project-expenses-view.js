@@ -146,7 +146,16 @@ function history(details,month){
  const previous=nextMonth(month,-1);
  const records=details.records.filter(row=>[month,previous].includes(row.month));
  const ccy=details.project.currency;
+ const available=details.services.filter(item=>!item.archived&&
+  !records.some(row=>row.service_id===item.id&&row.month===month&&row.paid));
  return box('Expense history',`<p>Saved amounts keep their original price and exchange rate.</p>
+ <div class="project-selector">
+ ${available.length?`<label>Service name<select data-history-service>
+ ${available.map(item=>`<option value="${item.id}" data-user-content>${esc(item.config.name)}</option>`).join('')}</select></label>
+ <button type="button" class="primary" data-history-add>Record an expense</button>`:
+ details.services.some(item=>!item.archived)?'<p>All active services have a confirmed payment for this month. Choose another month to add a record.</p>':
+ '<button type="button" class="primary" data-service-new>Add service</button>'}
+ </div>
  <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Month</th><th>Original amount</th><th>Reporting amount</th><th>Exchange rate</th><th>Payment status</th><th>Compared with previous month</th></tr></thead><tbody>
  ${records.map(row=>{
   const snap=row.snapshot;
@@ -275,7 +284,10 @@ export async function openProjectExpenses(root,api){
    if(metrics.children.length<12)metrics.insertAdjacentHTML('beforeend',metricRow());
   }
   if(button.matches('[data-remove-metric]'))button.closest('fieldset').remove();
-  if(button.matches('[data-record-edit]'))showDialog('Monthly record',recordForm(details,matched,selectedMonth));
+  if(button.matches('[data-record-edit],[data-history-add]')){
+   const item=matched??details.services.find(service=>service.id===Number(root.querySelector('[data-history-service]').value));
+   showDialog('Monthly record',recordForm(details,item,selectedMonth));
+  }
   if(button.matches('[data-archive-service]'))void guarded(async()=>{
    await request(projectId+'/services/'+matched.id,'PUT',{archived:true});await update();
   });

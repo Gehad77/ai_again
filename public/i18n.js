@@ -306,6 +306,9 @@ Enter the paid amount and payment date.|اكتبي المبلغ المدفوع �
 Archived services and confirmed payments cannot be changed.|الخدمات المؤرشفة والدفعات المؤكدة ما ينفعش تتعدل.
 Remaining allowance|المتبقي من الكمية المشمولة
 Recurring prices are spread across their billing period. Actual payments appear separately.|التقدير بيوزّع سعر الاشتراك على فترة الفوترة. الدفعات الفعلية بتظهر لوحدها.
+Record an expense|تسجيل مصروف
+All active services have a confirmed payment for this month. Choose another month to add a record.|كل الخدمات النشطة ليها دفعة مؤكدة للشهر ده. اختاري شهر تاني عشان تضيفي سجل.
+Month|الشهر
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد
