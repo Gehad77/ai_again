@@ -133,25 +133,34 @@ function rateFor(details,source,month){
  return source===details.project.currency?'1':details.rates.find(rate=>rate.source===source&&rate.month===month)?.rate??null;
 }
 
-function figures(details,month,services){
- const totals={estimate:0n,paid:0n,fixed:0n,variable:0n,once:0n,forecast:0n,missing:0,forecastMissing:0};
+export function figures(details,month,services,useSelectedRate=false){
+ const totals={estimate:0n,paid:0n,fixed:0n,variable:0n,once:0n,forecast:0n,missing:0,forecastMissing:0,
+  estimatedCount:0,forecastCount:0,estimatedByCurrency:new Map(),forecastByCurrency:new Map(),paidByCurrency:new Map()};
+ const add=(map,code,value)=>map.set(code,(map.get(code)??0n)+value);
  for(const service of services){
-  const current= details.records.find(record=>record.month===month&&record.service_id===service.id);
-  const config=current?.snapshot.config??service.config;
-  const snapshot=current?.snapshot;
-  const rate=snapshot&&Object.hasOwn(snapshot,'estimateRate')?snapshot.estimateRate:snapshot?.rate??rateFor(details,config.currency,month);
-  const estimate=estimateService(config,month,current?.snapshot.usage);
-  const converted=convert(BigInt(current?.snapshot.estimate??estimate.total),rate);
-  if(converted===null)totals.missing++;
-  else totals.estimate+=converted;
-  if(current?.paid&&current.snapshot.converted!=null)totals.paid+=BigInt(current.snapshot.converted);
-  for(const key of ['fixed','variable','once'])totals[key]+=convert(estimate[key],rate)??0n;
+  const record=details.records.find(row=>row.month===month&&row.service_id===service.id);
+  if(record?.paid&&record.snapshot.converted!=null){
+   const snap=record.snapshot;
+   totals.paid+=BigInt(snap.converted);
+   add(totals.paidByCurrency,snap.paymentCurrency??snap.config.currency,decimal(snap.actual));
+  }
   if(service.archived)continue;
+  const config=service.config;
+  const rate=rateFor(details,config.currency,month);
+  const estimate=estimateService(config,month);
+  const converted=convert(estimate.total,rate);
+  if(converted===null)totals.missing++;
+  else{totals.estimate+=converted;totals.estimatedCount++;}
+  add(totals.estimatedByCurrency,config.currency,estimate.total);
+  for(const key of ['fixed','variable','once'])totals[key]+=convert(estimate[key],rate)??0n;
   for(let offset=0;offset<12;offset++){
    const period=nextMonth(month,offset);
-   const projected=offset===0?converted:convert(estimateService(service.config,period).total,rateFor(details,service.config.currency,period));
+   const planned=offset===0?estimate.total:estimateService(config,period).total;
+   const forecastRate=rateFor(details,config.currency,period)??(useSelectedRate?rate:null);
+   const projected=convert(planned,forecastRate);
    if(projected===null)totals.forecastMissing++;
-   else totals.forecast+=projected;
+   else{totals.forecast+=projected;totals.forecastCount++;}
+   add(totals.forecastByCurrency,config.currency,planned);
   }
  }
  return totals;
@@ -229,7 +238,7 @@ function history(details,month){
 
 export async function openProjectExpenses(root,api){
  let projectId,details,projects=[],selectedMonth=businessDate().slice(0,7);
- let serviceDraft=null,dialog=null;
+ let serviceDraft=null,dialog=null,useSelectedRate=false;
  const request=(path,method,data)=>api(endpoint+path,{method,body:JSON.stringify(data)});
  const update=async()=>{
   if(!root.isConnected)return;
@@ -240,22 +249,33 @@ export async function openProjectExpenses(root,api){
   const project=details?.project;
   const month=selectedMonth;
   const services=details?.services.filter(item=>!item.archived||details.records.some(row=>row.service_id===item.id&&row.month===month))??[];
-  const totals=project?figures(details,month,services):null;
-  const displays=(value,missing)=>fmt(value,project.currency)+(missing?' *':'');
+  const totals=project?figures(details,month,services,useSelectedRate):null;
+  const displays=(value,missing=0,count=1)=>missing&&!count?'Exchange rate required':fmt(value,project.currency)+(missing?' *':'');
+  const originals=map=>map?[...map].filter(([code])=>code!==project.currency)
+   .map(([code,value])=>`<small><bdi>${fmt(value,code)}</bdi></small>`).join(''):'';
+  const monthlyBudget=project?decimal(project.monthly_budget):0n;
+  const annualBudget=project?decimal(project.annual_budget):0n;
+
   root.innerHTML=`<div class="heading"><h1>Project Expenses &amp; Subscriptions</h1></div>
   <div class="project-selector"><label>Project <select data-project-select>${options(Object.fromEntries(projects.map(item=>[item.id,item.name])),String(projectId??''))}</select></label>
    <label>Month <input type="month" data-project-month value="${month}"></label>
    <button data-project-new type="button" class="primary">New project</button></div>
   ${!project?box('Create your first project',projectForm()):`
    <div class="metrics project-summary">${[
-    ['Estimated monthly expenses',displays(totals.estimate,totals.missing)],['12-month forecast',displays(totals.forecast,totals.forecastMissing)],
-    ['Actual paid expenses',displays(totals.paid)],['Fixed charges',displays(totals.fixed,totals.missing)],
-    ['Variable charges',displays(totals.variable,totals.missing)],['One-time charges',displays(totals.once,totals.missing)],
-    ['Monthly budget',fmt(decimal(project.monthly_budget),project.currency)],['Remaining monthly budget',fmt(decimal(project.monthly_budget)-totals.paid,project.currency)],
-    ['Annual budget',fmt(decimal(project.annual_budget),project.currency)],['Active services',details.services.filter(item=>!item.archived).length]
-   ].map(([label,value])=>`<article class="metric"><div>${label}</div><strong><bdi>${value}</bdi></strong></article>`).join('')}</div>
+    ['Estimated monthly expenses',displays(totals.estimate,totals.missing,totals.estimatedCount),totals.estimatedByCurrency],
+    ['12-month forecast',displays(totals.forecast,totals.forecastMissing,totals.forecastCount),totals.forecastByCurrency],
+    ['Actual paid expenses',displays(totals.paid),totals.paidByCurrency],
+    ['Fixed charges',displays(totals.fixed,totals.missing,totals.estimatedCount)],
+    ['Variable charges',displays(totals.variable,totals.missing,totals.estimatedCount)],
+    ['One-time charges',displays(totals.once,totals.missing,totals.estimatedCount)],
+    ['Monthly budget',monthlyBudget?fmt(monthlyBudget,project.currency):'Budget not set'],
+    ['Remaining monthly budget',monthlyBudget?fmt(monthlyBudget-totals.paid,project.currency):'—'],
+    ['Annual budget',annualBudget?fmt(annualBudget,project.currency):'Budget not set'],
+    ['Active services',details.services.filter(item=>!item.archived).length]
+   ].map(([label,value,map])=>`<article class="metric"><div>${label}</div><strong><bdi>${value}</bdi></strong>${originals(map)}</article>`).join('')}</div>
    <p class="project-estimate-note">Recurring prices are spread across their billing period. Actual payments appear separately.</p>
-   ${totals.missing||totals.forecastMissing?'<p class="notice">* Partial total. Add the missing monthly exchange rates to include all expenses.</p>':''}
+   <label><input type="checkbox" data-forecast-rate ${useSelectedRate?'checked':''}> Use the selected month’s rate for missing forecast months</label>
+   ${totals.missing||totals.forecastMissing?'<p class="notice">Reporting totals can be incomplete when an exchange rate is missing. Original amounts remain visible.</p>':''}
    ${box('External services',`<div class="project-toolbar"><button type="button" class="primary" data-service-new>Add service</button>
     <button type="button" data-copy-month>Copy previous month</button><p data-project-status role="status"></p></div>
     <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Provider</th><th>Plan name</th><th>Billing frequency</th><th>Current subscription price</th><th>Current monthly estimate</th><th>12-month forecast</th><th>Next payment</th><th>Actions</th></tr></thead><tbody>
@@ -300,6 +320,8 @@ export async function openProjectExpenses(root,api){
   <dialog class="entry-dialog" data-expense-dialog></dialog>
   ${list('expense-providers',providers)}${list('expense-categories',categories)}${list('expense-units',units)}`;
   dialog=root.querySelector('[data-expense-dialog]');
+  const forecastToggle=root.querySelector('[data-forecast-rate]');
+  if(forecastToggle)forecastToggle.onchange=()=>{useSelectedRate=forecastToggle.checked;render();root.querySelector('[data-forecast-rate]').focus();};
   root.querySelector('[data-project-select]').onchange=event=>{projectId=Number(event.target.value);void guarded(update);};
   root.querySelector('[data-project-month]').onchange=event=>{
    if(event.target.value){selectedMonth=event.target.value;render();}

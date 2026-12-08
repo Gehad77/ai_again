@@ -357,6 +357,9 @@ Previously recorded amount|المبلغ المسجل قبل التصحيح
 Reason for correction|سبب التصحيح
 Save correction|حفظ التصحيح
 Payment changed. Refresh and try again.|بيانات الدفعة اتغيرت. حدّث الصفحة وحاول تاني.
+Budget not set|الميزانية غير محددة
+Use the selected month’s rate for missing forecast months|استخدم سعر صرف الشهر المحدد لشهور التقدير اللي سعر صرفها ناقص
+Reporting totals can be incomplete when an exchange rate is missing. Original amounts remain visible.|الإجمالي بعملة التقرير ممكن يكون ناقص لو سعر الصرف غير مسجّل. المبالغ الأصلية ظاهرة بعملتها.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد
