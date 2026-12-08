@@ -15,16 +15,49 @@ const providers=['Cloudflare','Namecheap','Resend','Amazon SES','Google Cloud','
 const units=['Emails','SMS messages','GB','TB','API requests','Input tokens','Output tokens','CPU hours','GPU hours','Storage hours','Bandwidth','Users','Seats','Transactions','Minutes','Video hours'];
 const list=(id,items)=>`<datalist id="${id}">${items.map(value=>`<option value="${esc(value)}"></option>`).join('')}</datalist>`;
 const options=(items,chosen)=>Object.entries(items).map(([value,label])=>`<option value="${esc(value)}" ${chosen===value?'selected':''}>${esc(label)}</option>`).join('');
-const field=(label,name,value='',attributes='')=>`<label>${label}<input name="${name}" value="${esc(value)}" ${attributes}></label>`;
-const numeric=(label,name,value='0',precision=2)=>field(label,name,value,`type="number" min="0" step="${10**-precision}" inputmode="decimal"`);
+const fieldHelp={
+ name:"A name you recognize in your reports.",
+ provider:"The company you pay for this service. Suggestions are optional.",
+ category:"Group similar costs for comparison, such as hosting, email or AI.",
+ plan:"The package listed on your invoice, such as Basic or Pro.",
+ price:"The price for one billing cycle, before separate fees and taxes.",
+ renewalPrice:"Enter a different renewal price with its renewal date.",
+ registration:"A registration fee charged once on the start date.",
+ setup:"A setup fee charged once on the start date.",
+ fees:"Recurring fixed extras you pay each month.",
+ feePercent:"A percentage charged on the subscription and usage costs.",
+ tax:"Enter 14 for a 14% tax if applicable.",
+ discount:"Enter the discount amount in the original currency.",
+ discountEnd:"After this month the discount stops applying.",
+ start:"Costs start in this month, including any one-time fees.",
+ nextPayment:"The next date the provider expects payment.",
+ renewal:"The date the provider renews your subscription.",
+ expiration:"The last month included in the estimate.",
+ unit:"For example, emails, GB, seats or API requests.",
+ current:"Enter the quantity you expect to use this month.",
+ free:"Units you can use before charges or plan allowance.",
+ included:"Extra units already covered by your paid plan.",
+ daily:"The provider’s maximum for a single day.",
+ monthly:"The limit used to flag too much monthly usage.",
+ annual:"The provider’s maximum for the year.",
+ maximum:"The highest usage supported by the provider.",
+ increment:"Enter 1000 if the provider bills extra usage in blocks of 1000 units.",
+ minimum:"The least charged when paid overage applies.",
+ interval:"Enter 3 and choose months for a charge every three months.",
+ actual:"Enter what you actually paid, in the currency shown above.",
+ paymentDate:"The date the money was paid.",
+ extra:"Extra charges for this service in this month.",
+};
+const field=(label,name,value='',attributes='',help=fieldHelp[name])=>`<label>${label}<input name="${name}" value="${esc(value)}" ${attributes}>${help?`<small>${help}</small>`:''}</label>`;
+const numeric=(label,name,value='0',precision=2,help)=>field(label,name,value,`type="number" min="0" step="${10**-precision}" inputmode="decimal"`,help);
 const date=(label,name,value)=>field(label,name,value,'type="date"');
-const currency=(label,name,value)=>field(label,name,value,'pattern="[A-Z]{3}" maxlength="3" dir="ltr" placeholder="EGP" required');
+const currency=(label,name,value)=>field(label,name,value,'pattern="[A-Z]{3}" maxlength="3" dir="ltr" placeholder="EGP" required','Enter the code on your invoice, such as USD or EGP.');
 const box=(title,content)=>`<section class="card project-panel"><h2>${title}</h2>${content}</section>`;
 const submit=(label='Save')=>`<div class="project-form-actions"><button class="primary" type="submit">${label}</button><p class="form-error" role="alert"></p></div>`;
 
 function projectForm(project){
  return `<form data-project-form class="project-form">
- ${field('Project name','name',project?.name,'maxlength="120" required')}
+ ${field('Project name','name',project?.name,'maxlength="120" required','')}
  ${project?`<label>Reporting currency <bdi>${esc(project.currency)}</bdi></label>`:currency('Reporting currency','currency','EGP')}
  ${numeric('Monthly budget','monthly_budget',project?.monthly_budget)}
  ${numeric('Annual budget','annual_budget',project?.annual_budget)}
@@ -41,8 +74,8 @@ function metricRow(metric={}){
  ${numeric('Monthly limit','monthly',metric.monthly,4)}
  ${numeric('Annual limit','annual',metric.annual,4)}
  ${numeric('Maximum supported usage','maximum',metric.maximum,4)}
- <label>Action after allowance<select name="action">${options(usageActions,metric.action??'unknown')}</select></label>
- ${numeric('Price per billing increment','price',metric.price,6)}
+ <label>Action after allowance<select name="action">${options(usageActions,metric.action??'unknown')}</select><small>Choose what your provider does if you go over the allowance.</small></label>
+ ${numeric('Price per billing increment','price',metric.price,6,'Enter the charge for one increment of extra usage.')}
  ${numeric('Billing increment','increment',metric.increment??'1',4)}
  ${numeric('Minimum charge','minimum',metric.minimum)}
  <button type="button" data-remove-metric>Remove metric</button></fieldset>`;
@@ -56,7 +89,7 @@ function serviceEditor(item,currencyCode,month){
  ${field('Category','category',c.category,'required maxlength="120" list="expense-categories"')}
  ${field('Plan name','plan',c.plan,'maxlength="500"')}
  ${currency('Original currency','currency',c.currency??currencyCode)}
- <label>Billing frequency<select name="billing">${options(billingModels,c.billing??'monthly')}</select></label>
+ <label>Billing frequency<select name="billing">${options(billingModels,c.billing??'monthly')}</select><small>How often the provider charges you. For usage billing, add a usage metric.</small></label>
  <div class="project-form project-wide" data-billing-custom>
   ${field('Interval','interval',c.interval??1,'type="number" min="1" max="3650" step="1"')}
   <label>Interval unit<select name="intervalUnit">${options({months:'Months',days:'Days'},c.intervalUnit??'months')}</select></label>
@@ -130,12 +163,12 @@ function recordForm(details,item,month){
  const available=details.rates.filter(rate=>rate.source===config.currency&&rate.month<=month);
  return `<form data-record-form="${item.id}" class="project-form">
  <p class="project-wide" dir="ltr">${month} · ${esc(config.currency)}</p>
- ${field('Price for this month','price',config.price,'type="number" min="0" step="0.01"')}
+ ${field('Price for this month','price',config.price,'type="number" min="0" step="0.01"','Use a different price for this month if your bill changed.')}
  ${numeric('Additional charges','extra',snap?.extra)}
  ${config.metrics.map((m,index)=>field(esc(m.unit),'usage-'+index,snap?.usage?.[index]??m.current,'type="number" min="0" step="0.0001"')).join('')}
  ${config.currency!==details.project.currency?`<label>Exchange rate month<select name="rateMonth"><option value="">Use selected month</option>
  ${available.map(rate=>`<option value="${rate.month}" ${rate.month===snap?.rateMonth?'selected':''}>${rate.month} · ${esc(rate.rate)}</option>`).join('')}</select></label>`:''}
- <label>Payment status<select name="paid">${options({no:'Unpaid',yes:'Paid'},'no')}</select></label>
+ <label>Payment status<select name="paid">${options({no:'Unpaid',yes:'Paid'},'no')}</select><small>Keep it unpaid for an estimate. Choose paid to record a real payment.</small></label>
  ${field('Actual paid amount','actual','','type="number" min="0" step="0.01"')}
  ${date('Payment date','paymentDate')}
  ${field('Notes','notes',snap?.notes,'maxlength="500"')}

@@ -309,6 +309,43 @@ Recurring prices are spread across their billing period. Actual payments appear 
 Record an expense|تسجيل مصروف
 All active services have a confirmed payment for this month. Choose another month to add a record.|كل الخدمات النشطة ليها دفعة مؤكدة للشهر ده. اختاري شهر تاني عشان تضيفي سجل.
 Month|الشهر
+A name you recognize in your reports.|اكتبي اسم واضح تعرفيه في التقرير، زي دومين المتجر أو استضافة الموقع.
+The company you pay for this service. Suggestions are optional.|اكتبي اسم الشركة اللي بتدفعي لها. تقدري تختاري من الاقتراحات أو تكتبي اسم تاني.
+Group similar costs for comparison, such as hosting, email or AI.|اختاري نوع المصروف عشان تجمعي الخدمات المتشابهة، زي الاستضافة أو البريد أو الذكاء الاصطناعي.
+The package listed on your invoice, such as Basic or Pro.|اكتبي اسم الباقة من الفاتورة، زي Basic أو Pro، وسيبيها فاضية لو مفيش باقة.
+The price for one billing cycle, before separate fees and taxes.|اكتبي سعر دورة واحدة قبل الرسوم والضرائب اللي هتدخليها لوحدها. لو بتدفعي ١٢٠٠ في السنة، اكتبي ١٢٠٠ واختاري سنوي.
+Enter a different renewal price with its renewal date.|لو سعر التجديد مختلف عن سعر الاشتراك، اكتبيه هنا وحددي تاريخ التجديد.
+A registration fee charged once on the start date.|رسوم تسجيل منفصلة بتتحسب مرة واحدة في شهر البداية.
+A setup fee charged once on the start date.|رسوم تأسيس أو تفعيل بتدخليها مرة واحدة.
+Recurring fixed extras you pay each month.|اكتبي أي رسوم ثابتة إضافية بتدفعيها كل شهر.
+A percentage charged on the subscription and usage costs.|لو فيه عمولة بنسبة مئوية على الاشتراك والاستخدام، اكتبي النسبة.
+Enter 14 for a 14% tax if applicable.|اكتبي النسبة المعمول بيها في فاتورتك. مثال: اكتبي ١٤ لو ضريبة الفاتورة ١٤٪.
+Enter the discount amount in the original currency.|اكتبي مبلغ الخصم بعملة الفاتورة.
+After this month the discount stops applying.|حددي آخر شهر ينطبق فيه الخصم.
+Costs start in this month, including any one-time fees.|ده الشهر اللي يبدأ منه الحساب، وفيه بتتحسب الرسوم اللي لمرة واحدة.
+The next date the provider expects payment.|اكتبي معاد الدفعة الجاية زي ما هو ظاهر عند المزوّد.
+The date the provider renews your subscription.|اكتبي اليوم اللي الاشتراك بيتجدد فيه.
+The last month included in the estimate.|بعد الشهر ده الخدمة بتخرج من التقدير.
+For example, emails, GB, seats or API requests.|اكتبي وحدة القياس زي رسالة بريد، جيجابايت، مستخدم، أو طلب للواجهة البرمجية.
+Enter the quantity you expect to use this month.|اكتبي الكمية المتوقعة في الشهر. تقدري تحدّثي الاستخدام الفعلي من سجل الشهر.
+Units you can use before charges or plan allowance.|عدد الوحدات المجانية اللي بتستهلكيها الأول.
+Extra units already covered by your paid plan.|الوحدات الإضافية المشمولة في الباقة المدفوعة.
+The provider’s maximum for a single day.|اكتبي أقصى استخدام في يوم واحد حسب المزوّد.
+The limit used to flag too much monthly usage.|لو الاستهلاك الشهري عدّى الرقم ده، هيظهر تنبيه في الجدول.
+The provider’s maximum for the year.|اكتبي أقصى استخدام في السنة حسب الباقة.
+The highest usage supported by the provider.|اكتبي الحد الأقصى اللي المزوّد بيدعمه لو معروف.
+Enter 1000 if the provider bills extra usage in blocks of 1000 units.|اكتبي ١٠٠٠ لو المحاسبة على كل ألف وحدة زيادة.
+The least charged when paid overage applies.|أقل مبلغ ممكن يتخصم لو تجاوزتي الكمية المشمولة والمزوّد بيحاسب على الزيادة.
+Enter 3 and choose months for a charge every three months.|لو الدفع كل ٣ شهور، اكتبي ٣ واختاري شهور.
+Enter what you actually paid, in the currency shown above.|اكتبي المبلغ اللي دفعتيه فعلاً بعملة الخدمة الموضحة فوق.
+The date the money was paid.|اكتبي تاريخ الدفع الفعلي.
+Extra charges for this service in this month.|أي رسوم زيادة حصلت في الشهر ده للخدمة دي.
+Enter the code on your invoice, such as USD or EGP.|اكتبي كود العملة اللي في الفاتورة، زي USD أو EGP.
+How often the provider charges you. For usage billing, add a usage metric.|اختاري بتدفعي كل قد إيه. لو الدفع حسب الاستخدام، أضيفي بند استخدام.
+Choose what your provider does if you go over the allowance.|اختاري اللي المزوّد بيعمله لو عديتي الكمية المشمولة. الرسوم بتتحسب عند اختيار رسوم الاستخدام الإضافي.
+Enter the charge for one increment of extra usage.|اكتبي سعر كل وحدة محاسبة إضافية. مثال: ٠٫٥٠ دولار لكل ألف رسالة زيادة.
+Keep it unpaid for an estimate. Choose paid to record a real payment.|اختاري غير مدفوع لو لسه تقدير، ومدفوع لو حصل الدفع فعلًا.
+Use a different price for this month if your bill changed.|لو سعر الخدمة اتغير في الشهر ده، اكتبي سعره الجديد هنا.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد
