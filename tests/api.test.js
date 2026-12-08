@@ -674,6 +674,15 @@ test('project expenses keep paid exchange rates and isolate services across stor
    ['2026-05',true,'10','50','55750']
   ]);
   assert.equal(report.records[1].snapshot.estimate,'1115');
+  assert.equal((await own(project.id+'/rates','PUT',{month:'2026-06',source:'AED',rate:'14'})).status,200);
+  assert.equal((await own(record,'PUT',{month:'2026-06',paid:true,paymentCurrency:'AED',actual:'40',paymentDate:'2026-06-12'})).status,200);
+  const updated=await (await own(String(project.id))).json();
+  const payment=updated.records[0].snapshot;
+  assert.equal(payment.config.currency,'USD');
+  assert.equal(payment.paymentCurrency,'AED');
+  assert.equal(payment.converted,'56000');
+  assert.equal(payment.estimateRate,null);
+
  }finally{
   if(previous===undefined)delete process.env.STOREFRONT_SIGNUP_ENABLED;
   else process.env.STOREFRONT_SIGNUP_ENABLED=previous;

@@ -346,6 +346,8 @@ Choose what your provider does if you go over the allowance.|اختار اللي
 Enter the charge for one increment of extra usage.|اكتب سعر كل وحدة محاسبة إضافية. مثال: ٠٫٥٠ دولار لكل ألف رسالة زيادة.
 Keep it unpaid for an estimate. Choose paid to record a real payment.|اختار غير مدفوع لو لسه تقدير، ومدفوع لو حصل الدفع فعلًا.
 Use a different price for this month if your bill changed.|لو سعر الخدمة اتغير في الشهر ده، اكتب سعره الجديد هنا.
+Payment currency|عملة الدفع
+Enter what you actually paid, in the payment currency.|اكتب المبلغ اللي دفعته فعلاً بعملة الدفع.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد

@@ -44,7 +44,7 @@ const fieldHelp={
  increment:"Enter 1000 if the provider bills extra usage in blocks of 1000 units.",
  minimum:"The least charged when paid overage applies.",
  interval:"Enter 3 and choose months for a charge every three months.",
- actual:"Enter what you actually paid, in the currency shown above.",
+ actual:"Enter what you actually paid, in the payment currency.",
  paymentDate:"The date the money was paid.",
  extra:"Extra charges for this service in this month.",
 };
@@ -138,7 +138,8 @@ function figures(details,month,services){
  for(const service of services){
   const current= details.records.find(record=>record.month===month&&record.service_id===service.id);
   const config=current?.snapshot.config??service.config;
-  const rate=current?.snapshot.rate??rateFor(details,config.currency,month);
+  const snapshot=current?.snapshot;
+  const rate=snapshot&&Object.hasOwn(snapshot,'estimateRate')?snapshot.estimateRate:snapshot?.rate??rateFor(details,config.currency,month);
   const estimate=estimateService(config,month,current?.snapshot.usage);
   const converted=convert(BigInt(current?.snapshot.estimate??estimate.total),rate);
   if(converted===null)totals.missing++;
@@ -160,17 +161,17 @@ function recordForm(details,item,month){
  const existing=details.records.find(row=>row.service_id===item.id&&row.month===month);
  const snap=existing?.snapshot;
  const config=snap?.config??item.config;
- const available=details.rates.filter(rate=>rate.source===config.currency&&rate.month<=month);
- return `<form data-record-form="${item.id}" class="project-form">
+ return `<form data-record-form="${item.id}" data-service-currency="${esc(config.currency)}" data-saved-rate-month="${esc(snap?.rateMonth)}" class="project-form">
  <p class="project-wide" dir="ltr">${month} · ${esc(config.currency)}</p>
  ${field('Price for this month','price',config.price,'type="number" min="0" step="0.01"','Use a different price for this month if your bill changed.')}
  ${numeric('Additional charges','extra',snap?.extra)}
  ${config.metrics.map((m,index)=>field(esc(m.unit),'usage-'+index,snap?.usage?.[index]??m.current,'type="number" min="0" step="0.0001"')).join('')}
- ${config.currency!==details.project.currency?`<label>Exchange rate month<select name="rateMonth"><option value="">Use selected month</option>
- ${available.map(rate=>`<option value="${rate.month}" ${rate.month===snap?.rateMonth?'selected':''}>${rate.month} · ${esc(rate.rate)}</option>`).join('')}</select></label>`:''}
+ <label data-payment-rate>Exchange rate month<select name="rateMonth"></select></label>
  <label>Payment status<select name="paid">${options({no:'Unpaid',yes:'Paid'},'no')}</select><small>Keep it unpaid for an estimate. Choose paid to record a real payment.</small></label>
+ ${currency('Payment currency','paymentCurrency',config.currency)}
  ${field('Actual paid amount','actual','','type="number" min="0" step="0.01"')}
  ${date('Payment date','paymentDate')}
+ <p class="project-wide" data-payment-preview role="status" hidden></p>
  ${field('Notes','notes',snap?.notes,'maxlength="500"')}
  ${submit('Save monthly record')}</form>`;
 }
@@ -197,13 +198,14 @@ function history(details,month){
   const difference=before?.snapshot.converted!=null&&snap.converted!=null?BigInt(snap.converted)-BigInt(before.snapshot.converted):null;
   const beforeAmount=before?.snapshot.actual!=null?decimal(before.snapshot.actual):
     before?.snapshot.estimate!=null?BigInt(before.snapshot.estimate):null;
-  const sameCurrency=beforeAmount!==null&&before.snapshot.config.currency===snap.config.currency&&snap.estimate!=null;
+  const originalCurrency=snap.paymentCurrency??snap.config.currency;
+  const sameCurrency=beforeAmount!==null&&(before.snapshot.paymentCurrency??before.snapshot.config.currency)===originalCurrency&&snap.estimate!=null;
   const change=difference===null||BigInt(before.snapshot.converted)===0n?'':new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:1})
     .format(Number(difference)/Number(before.snapshot.converted));
-  return `<tr><td data-user-content>${esc(snap.config.name)}</td><td>${row.month}</td><td>${snap.estimate!=null||row.paid?fmt(amountInCurrency,snap.config.currency):'—'}</td>
+  return `<tr><td data-user-content>${esc(snap.config.name)}</td><td>${row.month}</td><td>${snap.estimate!=null||row.paid?fmt(amountInCurrency,originalCurrency):'—'}</td>
   <td>${snap.converted!=null?fmt(BigInt(snap.converted),ccy):'—'}</td><td><bdi>${esc(snap.rate??'—')}</bdi></td>
   <td>${row.paid?'Paid':'Unpaid'}</td><td>${difference===null?'—':fmt(difference,ccy)} ${change?`<bdi>(${change})</bdi>`:''}
-  ${sameCurrency&&snap.config.currency!==ccy?`<small>${fmt(amountInCurrency-beforeAmount,snap.config.currency)}</small>`:''}</td></tr>`;
+  ${sameCurrency&&originalCurrency!==ccy?`<small>${fmt(amountInCurrency-beforeAmount,originalCurrency)}</small>`:''}</td></tr>`;
  }).join('')||'<tr><td colspan="7">No saved monthly records.</td></tr>'}</tbody></table></div>`);
 }
 
@@ -300,7 +302,49 @@ export async function openProjectExpenses(root,api){
   if(billing==='once')base.querySelector('[name=renewalPrice]').closest('label').hidden=true;
   else base.querySelector('[name=renewalPrice]').closest('label').hidden=false;
  }
+ function syncPayment(form,rebuildRates){
+  const paid=form.elements.paid.value==='yes';
+  const source=paid?form.elements.paymentCurrency.value:form.dataset.serviceCurrency;
+  const target=details.project.currency;
+  const rates=form.elements.rateMonth;
+  const showRate=source!==target;
+  const fields=['paymentCurrency','actual','paymentDate'];
+  for(const name of fields){
+   const control=form.elements[name];
+   control.closest('label').hidden=!paid;
+   control.disabled=!paid;
+   control.required=paid;
+  }
+  rates.closest('label').hidden=!showRate;
+  rates.disabled=!showRate;
+  if(rebuildRates){
+   const chosen=rates.value||form.dataset.savedRateMonth;
+   const available=details.rates.filter(rate=>rate.source===source&&rate.month<=selectedMonth);
+   rates.innerHTML='<option value="">'+esc(translate('Use selected month'))+'</option>'+
+    available.map(rate=>`<option value="${rate.month}">${rate.month} · ${esc(rate.rate)}</option>`).join('');
+   rates.value=available.some(rate=>rate.month===chosen)?chosen:'';
+  }
+  const preview=form.querySelector('[data-payment-preview]');
+  preview.hidden=!paid;
+  preview.replaceChildren();
+  if(!paid||!/^[A-Z]{3}$/.test(source)||!form.elements.actual.value)return;
+  const rate=rateFor(details,source,rates.disabled?selectedMonth:rates.value||selectedMonth);
+  let paidAmount;
+  try{paidAmount=decimal(form.elements.actual.value);}catch{return;}
+  const result=convert(paidAmount,rate);
+  if(result===null)preview.textContent=translate('Enter an exchange rate or select a previous rate.');
+  else{
+   const value=document.createElement('bdi');
+   value.textContent=fmt(paidAmount,source)+' = '+fmt(result,target);
+   preview.append(value);
+  }
+ }
  root.onchange=event=>{if(event.target.matches('[data-service-form] [name=billing]'))syncBilling();};
+ root.oninput=event=>{
+  const form=event.target.closest('[data-record-form]');
+  if(form)syncPayment(form,event.target.matches('[name=paymentCurrency],[name=paid]'));
+ };
+
  root.onclick=event=>{
   const button=event.target.closest('button');
   if(!button)return;
@@ -320,6 +364,7 @@ export async function openProjectExpenses(root,api){
   if(button.matches('[data-record-edit],[data-history-add]')){
    const item=matched??details.services.find(service=>service.id===Number(root.querySelector('[data-history-service]').value));
    showDialog('Monthly record',recordForm(details,item,selectedMonth));
+   syncPayment(dialog.querySelector('[data-record-form]'),true);
   }
   if(button.matches('[data-archive-service]'))void guarded(async()=>{
    await request(projectId+'/services/'+matched.id,'PUT',{archived:true});await update();
