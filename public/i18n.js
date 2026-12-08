@@ -7,13 +7,13 @@ Cash movement for the month|صافي حركة السيولة خلال الشهر
 Needs attention|محتاج متابعة
 Conversations waiting for a reply|محادثات مستنية رد
 Monthly revenue still needed|الإيراد المتبقي على هدف الشهر
-Track money received and paid and compare it with profit.|تابعي المبالغ المقبوضة والمدفوعة وقارنيها بالربح.
+Track money received and paid and compare it with profit.|تابع المبالغ المقبوضة والمدفوعة وقارنها بالربح.
 Opening cash balance|رصيد أول الفترة
 Cash received|المبالغ المقبوضة
 Cash paid|المبالغ المدفوعة
 Closing cash balance|رصيد آخر الفترة
 Record other cash movements|تسجيل حركة نقدية أخرى
-Paid sales and recorded expenses appear automatically. Use this form for an opening balance, owner deposits or withdrawals.|المبيعات المدفوعة والمصروفات المسجّلة بتظهر تلقائيًا. استخدمي النموذج للرصيد الافتتاحي أو إيداع أو سحب المالك.
+Paid sales and recorded expenses appear automatically. Use this form for an opening balance, owner deposits or withdrawals.|المبيعات المدفوعة والمصروفات المسجّلة بتظهر تلقائيًا. استخدم النموذج للرصيد الافتتاحي أو إيداع أو سحب المالك.
 Cash direction|اتجاه الحركة النقدية
 Cash in|داخل
 Cash out|خارج
@@ -26,16 +26,16 @@ Other cash movement|حركة نقدية أخرى
 No cash movements for this period.|مفيش حركات نقدية في الفترة دي.
 Cash movement saved|تم حفظ الحركة النقدية
 Cash movement deleted|تم حذف الحركة النقدية
-Delete this cash movement?|تحبي تحذفي الحركة النقدية؟
-Enter a valid cash movement.|دخّلي بيانات حركة نقدية صحيحة.
+Delete this cash movement?|تحب تحذف الحركة النقدية؟
+Enter a valid cash movement.|دخّل بيانات حركة نقدية صحيحة.
 Desired stock|الرصيد المطلوب
 Used to suggest restock quantities.|الرقم ده بيستخدم لحساب كمية التوريد المقترحة.
 Restock plan|قائمة التوريد
-Set a desired stock level when editing each product. Suggested quantities are the desired level minus available units.|حددي الرصيد المطلوب عند تعديل كل منتج. التوريد المقترح هو الفرق بين الرصيد المطلوب والمتاح.
+Set a desired stock level when editing each product. Suggested quantities are the desired level minus available units.|حدّد الرصيد المطلوب عند تعديل كل منتج. التوريد المقترح هو الفرق بين الرصيد المطلوب والمتاح.
 Suggested units to order|القطع المقترح توريدها
 Record delivery|تسجيل استلام توريد
 No products are below their desired stock level.|مفيش منتجات أقل من رصيدها المطلوب.
-Enter a whole-number desired stock level.|دخّلي الرصيد المطلوب كعدد قطع صحيح.
+Enter a whole-number desired stock level.|دخّل الرصيد المطلوب كعدد قطع صحيح.
 Dashboard|لوحة التحكم
 Store operations|إدارة النشاط
 Customer channels|العملاء والقنوات
@@ -56,7 +56,7 @@ Insights|تحليل العملاء
 Buyer intent and customer needs across the inbox.|نية الشراء واحتياجات العملاء من المحادثات.
 Analyze existing conversations|تحليل المحادثات السابقة
 Refresh insights|تحديث التحليل
-Configure the AI provider to analyze conversations.|فعّلي مزوّد الذكاء الاصطناعي لتحليل المحادثات.
+Configure the AI provider to analyze conversations.|فعّل مزوّد الذكاء الاصطناعي لتحليل المحادثات.
 No conversations have been analyzed yet.|لسه مفيش محادثات اتحلّلت.
 Analyzed chats|المحادثات المحلّلة
 Buyer intent|نية العميل
@@ -68,7 +68,7 @@ Human review required|العميل محتاج متابعة من فريق الم�
 Your reply|ردّك
 Send reply|إرسال الرد
 Reply sent|تم إرسال الرد
-Reply to the customer in the original channel before resuming AI.|ردّي على العميل من القناة الأصلية قبل تشغيل الرد الآلي تاني.
+Reply to the customer in the original channel before resuming AI.|ردّ على العميل من القناة الأصلية قبل تشغيل الرد الآلي تاني.
 Resume AI for new messages|تشغيل الرد الآلي للرسائل الجديدة
 AI resumed for new messages|الرد الآلي اتفعّل للرسائل الجديدة
 Analysis queued|التحليل في الانتظار
@@ -85,52 +85,52 @@ Ready to buy|جاهز للشراء
 AI replies enabled|الرد الآلي مفعّل
 AI replies disabled|الرد الآلي متوقف
 Open website chat ↗|فتح شات الموقع ↗
-Start a chat|ابدئي محادثة
+Start a chat|ابدأ محادثة
 Sign in to chat|تسجيل الدخول للمحادثة
 Create chat account|إنشاء حساب للمحادثة
-Already registered? Sign in|عندك حساب؟ سجّلي الدخول
+Already registered? Sign in|عندك حساب؟ سجّل الدخول
 Messages are stored and may be processed by an AI assistant.|الرسائل بتتحفظ وممكن يعالجها مساعد ذكاء اصطناعي.
-Chat with the store|اتكلمي مع المتجر
+Chat with the store|اتكلم مع المتجر
 Your message|رسالتك
 Send message|إرسال الرسالة
 AI assistant|مساعد الذكاء الاصطناعي
 Store team|فريق المتجر
 Unable to connect|تعذّر الاتصال
-Please wait a few seconds before sending another message.|استني ثواني قبل إرسال رسالة تانية.
+Please wait a few seconds before sending another message.|استنى ثواني قبل إرسال رسالة تانية.
 Customers|العملاء
 Orders|الطلبات
 Create a store|إنشاء متجر
 Open storefront ↗|فتح واجهة المتجر ↗
-Review orders from the storefront and connected conversations.|تابعي الطلبات من واجهة المتجر والمحادثات المرتبطة.
+Review orders from the storefront and connected conversations.|تابع الطلبات من واجهة المتجر والمحادثات المرتبطة.
 No orders yet.|مفيش طلبات لسه.
 Assistant information|معلومات المساعد
-Add shipping, payments, returns and approved answers for this store. Use public business information only.|ضيفي الشحن والدفع والاسترجاع والردود المعتمدة للمتجر. اكتبي معلومات عامة عن النشاط.
+Add shipping, payments, returns and approved answers for this store. Use public business information only.|ضيف الشحن والدفع والاسترجاع والردود المعتمدة للمتجر. اكتب معلومات عامة عن النشاط.
 Clothing store demo|متجر ملابس تجريبي
-Load sample products, inventory, paid orders, expenses, and targets in Egyptian pounds.|ضيفي منتجات ومخزون وطلبات مدفوعة ومصروفات وأهداف تجريبية بالجنيه المصري.
+Load sample products, inventory, paid orders, expenses, and targets in Egyptian pounds.|ضيف منتجات ومخزون وطلبات مدفوعة ومصروفات وأهداف تجريبية بالجنيه المصري.
 Load clothing demo|تحميل بيانات متجر الملابس
 Clothing demo loaded|تم تحميل بيانات متجر الملابس
 Demo data can only be added to an empty store.|البيانات التجريبية بتتضاف لمتجر فاضي بس.
-AI chat is off. Check AI_CHAT_ENABLED and OPENAI_API_KEY on the hosting service.|ردود المساعد متوقفة. راجعي إعدادات AI_CHAT_ENABLED وOPENAI_API_KEY في الاستضافة.
-AI could not complete this reply. Check the hosting logs for the provider error.|المساعد مقدرش يكمل الرد. راجعي سجلات الاستضافة لمعرفة خطأ مزوّد الخدمة.
-AI replies are unavailable on this channel. Check the connection under Social accounts.|الرد الذكي مش متاح على القناة دي. راجعي حالة الربط في حسابات التواصل.
+AI chat is off. Check AI_CHAT_ENABLED and OPENAI_API_KEY on the hosting service.|ردود المساعد متوقفة. راجع إعدادات AI_CHAT_ENABLED وOPENAI_API_KEY في الاستضافة.
+AI could not complete this reply. Check the hosting logs for the provider error.|المساعد مقدرش يكمل الرد. راجع سجلات الاستضافة لمعرفة خطأ مزوّد الخدمة.
+AI replies are unavailable on this channel. Check the connection under Social accounts.|الرد الذكي مش متاح على القناة دي. راجع حالة الربط في حسابات التواصل.
 Test AI connection|اختبار اتصال المساعد
 Checking OpenAI…|جاري اختبار الاتصال بـ OpenAI…
 OpenAI returned a test reply.|OpenAI رجّع رد تجريبي بنجاح.
-Set AI_CHAT_ENABLED to 1 on Render.|اضبطي قيمة AI_CHAT_ENABLED على 1 في Render.
-Add OPENAI_API_KEY on Render.|ضيفي OPENAI_API_KEY في Render.
-Wait a minute before checking again.|استني دقيقة قبل إعادة الاختبار.
+Set AI_CHAT_ENABLED to 1 on Render.|اضبط قيمة AI_CHAT_ENABLED على 1 في Render.
+Add OPENAI_API_KEY on Render.|ضيف OPENAI_API_KEY في Render.
+Wait a minute before checking again.|استنى دقيقة قبل إعادة الاختبار.
 OpenAI returned an empty reply.|OpenAI رجّع رد فاضي.
 Could not get a reply from OpenAI.|مقدرناش نستقبل رد من OpenAI.
 Men El Chat|من الشات
-Find your next favorite|اختاري اللي يناسبك
-Browse the catalog or ask the store about a product.|تصفّحي المنتجات أو اسألي المتجر عن اللي محتاجاه.
-Browse products|تصفّحي المنتجات
-Open chat|افتحي الشات
-Close chat|اقفلي الشات
-Sign in to chat|سجّلي الدخول للشات
+Find your next favorite|اختار اللي يناسبك
+Browse the catalog or ask the store about a product.|تصفّح المنتجات أو اسأل المتجر عن اللي محتاجه.
+Browse products|تصفّح المنتجات
+Open chat|افتح الشات
+Close chat|اقفل الشات
+Sign in to chat|سجّل الدخول للشات
 Website chat|شات الموقع
-Ask about a product, delivery, or your order…|اسألي عن منتج أو الشحن أو طلبك…
-Send message ↗|ابعتي رسالة
+Ask about a product, delivery, or your order…|اسأل عن منتج أو الشحن أو طلبك…
+Send message ↗|ابعت رسالة
 Your orders will appear here.|طلباتك هتظهر هنا.
 Sales and customers|البيع والعملاء
 Inventory|المخزون
@@ -144,7 +144,7 @@ Top products this month|أعلى المنتجات بيعًا هذا الشهر
 No paid orders this month.|مفيش طلبات مدفوعة الشهر ده.
 No paid sales in this period.|مفيش مبيعات مدفوعة في الفترة دي.
 Assistant replies failed|ردود المساعد اللي حصل فيها خطأ
-Search conversations|ابحثي في المحادثات
+Search conversations|ابحث في المحادثات
 No matching conversations.|مفيش محادثات مطابقة للبحث.
 Last movement|آخر حركة
 In stock|متوفر
@@ -159,12 +159,12 @@ Business information|معلومات النشاط
 General settings|الإعدادات العامة
 Reports and inventory|التقارير والمخزون
 Setup instructions|خطوات الإعداد
-Configure the webhook and map each Meta account to this store in your hosting environment.|اضبطي عنوان استقبال الرسائل واربطي كل حساب ميتا بالمتجر من إعدادات الاستضافة.
-Enter your costs and calculate to see the result.|اكتبي التكاليف واضغطي «احسبي» عشان تشوفي النتيجة.
+Configure the webhook and map each Meta account to this store in your hosting environment.|اضبط عنوان استقبال الرسائل واربط كل حساب ميتا بالمتجر من إعدادات الاستضافة.
+Enter your costs and calculate to see the result.|اكتب التكاليف واضغط «احسب» عشان تشوف النتيجة.
 Sales channels|قنوات البيع
-Check which channels receive messages and where the assistant can reply.|شوفي القنوات اللي بتستقبل رسائل واللي المساعد يقدر يرد عليها.
-Connect this account to receive messages here.|اربطي الحساب علشان رسائله تظهر هنا.
-Send a test message from a customer account.|ابعتي رسالة اختبار من حساب عميل.
+Check which channels receive messages and where the assistant can reply.|شوف القنوات اللي بتستقبل رسائل واللي المساعد يقدر يرد عليها.
+Connect this account to receive messages here.|اربط الحساب علشان رسائله تظهر هنا.
+Send a test message from a customer account.|ابعت رسالة اختبار من حساب عميل.
 Technical setup for Meta channels|الإعداد التقني لقنوات ميتا
 Store description|وصف النشاط
 A short description of your store|وصف قصير عن متجرك
@@ -172,12 +172,12 @@ Shown to customers on your storefront.|الوصف ده بيظهر للعملاء
 Language used on your dashboard and storefront.|لغة الداشبورد وواجهة المتجر.
 Used for prices and reports.|العملة المستخدمة في الأسعار والتقارير.
 Used to determine dates in reports.|بتحدد التاريخ في التقارير.
-Period shown when you open reports.|الفترة اللي بتظهر أول ما تفتحي التقارير.
+Period shown when you open reports.|الفترة اللي بتظهر أول ما تفتح التقارير.
 Show an alert when stock reaches this level.|بيظهر تنبيه لما المخزون يوصل للحد ده.
 Shipping information|معلومات الشحن
 Delivery areas, rates and estimated times.|مناطق التوصيل وتكلفته والمدة المتوقعة.
 Payment information|معلومات الدفع
-Payment methods you accept.|طرق الدفع اللي بتقبليها.
+Payment methods you accept.|طرق الدفع اللي بتقبلها.
 Returns and exchanges|الاستبدال والاسترجاع
 Conditions and deadlines for returns or exchanges.|الشروط والمدة المتاحة للاستبدال أو الاسترجاع.
 Additional notes and approved answers.|ملاحظات إضافية وإجابات معتمدة للمساعد.
@@ -186,7 +186,7 @@ Each assistant policy can be up to 1000 characters.|كل سياسة ممكن ت�
 Project Expenses & Subscriptions|مصاريف المشاريع والاشتراكات
 Project|المشروع
 New project|مشروع جديد
-Create your first project|اعملي أول مشروع
+Create your first project|اعمل أول مشروع
 Create project|إنشاء المشروع
 Project name|اسم المشروع
 Reporting currency|عملة التقارير
@@ -197,7 +197,7 @@ Annual budget|الميزانية السنوية
 Remaining monthly budget|المتبقي من الميزانية الشهرية
 Save project|حفظ المشروع
 External services|الخدمات الخارجية
-Add your first service.|ضيفي أول خدمة.
+Add your first service.|ضيف أول خدمة.
 Add service|إضافة خدمة
 Edit service|تعديل الخدمة
 Save service|حفظ الخدمة
@@ -219,7 +219,7 @@ Annually|سنوي
 Every two years|كل سنتين
 Custom interval|فترة مخصصة
 One-time payment|دفعة لمرة واحدة
-Pay-as-you-go|ادفعي حسب الاستهلاك
+Pay-as-you-go|ادفع حسب الاستهلاك
 Usage-based|حسب الاستخدام
 Hybrid billing|اشتراك واستخدام
 Interval|طول الفترة
@@ -271,7 +271,7 @@ Fixed charges|تكاليف ثابتة
 Variable charges|تكاليف متغيرة
 One-time charges|تكاليف لمرة واحدة
 Active services|الخدمات النشطة
-* Partial total. Add the missing monthly exchange rates to include all expenses.|* إجمالي جزئي. ضيفي أسعار الصرف الناقصة عشان تحسبي كل المصروفات.
+* Partial total. Add the missing monthly exchange rates to include all expenses.|* إجمالي جزئي. ضيف أسعار الصرف الناقصة عشان تحسب كل المصروفات.
 Copy previous month|نسخ الشهر السابق
 records copied|سجلات اتنسخت
 Original price|السعر الأصلي
@@ -284,7 +284,7 @@ Archived|مؤرشفة
 Edit project|تعديل المشروع
 Price for this month|السعر في الشهر ده
 Additional charges|رسوم إضافية
-Use selected month|استخدمي سعر الشهر المحدد
+Use selected month|استخدم سعر الشهر المحدد
 Exchange rate month|شهر سعر الصرف
 Payment status|حالة الدفع
 Unpaid|غير مدفوع
@@ -299,53 +299,53 @@ Compared with previous month|الفرق عن الشهر السابق
 No saved monthly records.|مفيش سجلات شهرية محفوظة.
 Monthly exchange rates|أسعار الصرف الشهرية
 Exchange rate|سعر الصرف
-Enter how much one unit of the source currency costs in your reporting currency.|اكتبي قيمة وحدة واحدة من العملة الأصلية بعملة التقارير.
+Enter how much one unit of the source currency costs in your reporting currency.|اكتب قيمة وحدة واحدة من العملة الأصلية بعملة التقارير.
 Save exchange rate|حفظ سعر الصرف
-Enter an exchange rate or select a previous rate.|ضيفي سعر الصرف أو اختاري سعر شهر سابق.
-Enter the paid amount and payment date.|اكتبي المبلغ المدفوع وتاريخ الدفع.
+Enter an exchange rate or select a previous rate.|ضيف سعر الصرف أو اختار سعر شهر سابق.
+Enter the paid amount and payment date.|اكتب المبلغ المدفوع وتاريخ الدفع.
 Archived services and confirmed payments cannot be changed.|الخدمات المؤرشفة والدفعات المؤكدة ما ينفعش تتعدل.
 Remaining allowance|المتبقي من الكمية المشمولة
 Recurring prices are spread across their billing period. Actual payments appear separately.|التقدير بيوزّع سعر الاشتراك على فترة الفوترة. الدفعات الفعلية بتظهر لوحدها.
 Record an expense|تسجيل مصروف
-All active services have a confirmed payment for this month. Choose another month to add a record.|كل الخدمات النشطة ليها دفعة مؤكدة للشهر ده. اختاري شهر تاني عشان تضيفي سجل.
+All active services have a confirmed payment for this month. Choose another month to add a record.|كل الخدمات النشطة ليها دفعة مؤكدة للشهر ده. اختار شهر تاني عشان تضيف سجل.
 Month|الشهر
-A name you recognize in your reports.|اكتبي اسم واضح تعرفيه في التقرير، زي دومين المتجر أو استضافة الموقع.
-The company you pay for this service. Suggestions are optional.|اكتبي اسم الشركة اللي بتدفعي لها. تقدري تختاري من الاقتراحات أو تكتبي اسم تاني.
-Group similar costs for comparison, such as hosting, email or AI.|اختاري نوع المصروف عشان تجمعي الخدمات المتشابهة، زي الاستضافة أو البريد أو الذكاء الاصطناعي.
-The package listed on your invoice, such as Basic or Pro.|اكتبي اسم الباقة من الفاتورة، زي Basic أو Pro، وسيبيها فاضية لو مفيش باقة.
-The price for one billing cycle, before separate fees and taxes.|اكتبي سعر دورة واحدة قبل الرسوم والضرائب اللي هتدخليها لوحدها. لو بتدفعي ١٢٠٠ في السنة، اكتبي ١٢٠٠ واختاري سنوي.
-Enter a different renewal price with its renewal date.|لو سعر التجديد مختلف عن سعر الاشتراك، اكتبيه هنا وحددي تاريخ التجديد.
+A name you recognize in your reports.|اكتب اسم واضح تعرفه في التقرير، زي دومين المتجر أو استضافة الموقع.
+The company you pay for this service. Suggestions are optional.|اكتب اسم الشركة اللي بتدفع لها. تقدر تختار من الاقتراحات أو تكتب اسم تاني.
+Group similar costs for comparison, such as hosting, email or AI.|اختار نوع المصروف عشان تجمع الخدمات المتشابهة، زي الاستضافة أو البريد أو الذكاء الاصطناعي.
+The package listed on your invoice, such as Basic or Pro.|اكتب اسم الباقة من الفاتورة، زي Basic أو Pro، وسيبها فاضية لو مفيش باقة.
+The price for one billing cycle, before separate fees and taxes.|اكتب سعر دورة واحدة قبل الرسوم والضرائب اللي هتدخلها لوحدها. لو بتدفع ١٢٠٠ في السنة، اكتب ١٢٠٠ واختار سنوي.
+Enter a different renewal price with its renewal date.|لو سعر التجديد مختلف عن سعر الاشتراك، اكتبه هنا وحدّد تاريخ التجديد.
 A registration fee charged once on the start date.|رسوم تسجيل منفصلة بتتحسب مرة واحدة في شهر البداية.
-A setup fee charged once on the start date.|رسوم تأسيس أو تفعيل بتدخليها مرة واحدة.
-Recurring fixed extras you pay each month.|اكتبي أي رسوم ثابتة إضافية بتدفعيها كل شهر.
-A percentage charged on the subscription and usage costs.|لو فيه عمولة بنسبة مئوية على الاشتراك والاستخدام، اكتبي النسبة.
-Enter 14 for a 14% tax if applicable.|اكتبي النسبة المعمول بيها في فاتورتك. مثال: اكتبي ١٤ لو ضريبة الفاتورة ١٤٪.
-Enter the discount amount in the original currency.|اكتبي مبلغ الخصم بعملة الفاتورة.
-After this month the discount stops applying.|حددي آخر شهر ينطبق فيه الخصم.
+A setup fee charged once on the start date.|رسوم تأسيس أو تفعيل بتدخلها مرة واحدة.
+Recurring fixed extras you pay each month.|اكتب أي رسوم ثابتة إضافية بتدفعها كل شهر.
+A percentage charged on the subscription and usage costs.|لو فيه عمولة بنسبة مئوية على الاشتراك والاستخدام، اكتب النسبة.
+Enter 14 for a 14% tax if applicable.|اكتب النسبة المعمول بيها في فاتورتك. مثال: اكتب ١٤ لو ضريبة الفاتورة ١٤٪.
+Enter the discount amount in the original currency.|اكتب مبلغ الخصم بعملة الفاتورة.
+After this month the discount stops applying.|حدّد آخر شهر ينطبق فيه الخصم.
 Costs start in this month, including any one-time fees.|ده الشهر اللي يبدأ منه الحساب، وفيه بتتحسب الرسوم اللي لمرة واحدة.
-The next date the provider expects payment.|اكتبي معاد الدفعة الجاية زي ما هو ظاهر عند المزوّد.
-The date the provider renews your subscription.|اكتبي اليوم اللي الاشتراك بيتجدد فيه.
+The next date the provider expects payment.|اكتب معاد الدفعة الجاية زي ما هو ظاهر عند المزوّد.
+The date the provider renews your subscription.|اكتب اليوم اللي الاشتراك بيتجدد فيه.
 The last month included in the estimate.|بعد الشهر ده الخدمة بتخرج من التقدير.
-For example, emails, GB, seats or API requests.|اكتبي وحدة القياس زي رسالة بريد، جيجابايت، مستخدم، أو طلب للواجهة البرمجية.
-Enter the quantity you expect to use this month.|اكتبي الكمية المتوقعة في الشهر. تقدري تحدّثي الاستخدام الفعلي من سجل الشهر.
-Units you can use before charges or plan allowance.|عدد الوحدات المجانية اللي بتستهلكيها الأول.
+For example, emails, GB, seats or API requests.|اكتب وحدة القياس زي رسالة بريد، جيجابايت، مستخدم، أو طلب للواجهة البرمجية.
+Enter the quantity you expect to use this month.|اكتب الكمية المتوقعة في الشهر. تقدر تحدّث الاستخدام الفعلي من سجل الشهر.
+Units you can use before charges or plan allowance.|عدد الوحدات المجانية اللي بتستهلكها الأول.
 Extra units already covered by your paid plan.|الوحدات الإضافية المشمولة في الباقة المدفوعة.
-The provider’s maximum for a single day.|اكتبي أقصى استخدام في يوم واحد حسب المزوّد.
+The provider’s maximum for a single day.|اكتب أقصى استخدام في يوم واحد حسب المزوّد.
 The limit used to flag too much monthly usage.|لو الاستهلاك الشهري عدّى الرقم ده، هيظهر تنبيه في الجدول.
-The provider’s maximum for the year.|اكتبي أقصى استخدام في السنة حسب الباقة.
-The highest usage supported by the provider.|اكتبي الحد الأقصى اللي المزوّد بيدعمه لو معروف.
-Enter 1000 if the provider bills extra usage in blocks of 1000 units.|اكتبي ١٠٠٠ لو المحاسبة على كل ألف وحدة زيادة.
-The least charged when paid overage applies.|أقل مبلغ ممكن يتخصم لو تجاوزتي الكمية المشمولة والمزوّد بيحاسب على الزيادة.
-Enter 3 and choose months for a charge every three months.|لو الدفع كل ٣ شهور، اكتبي ٣ واختاري شهور.
-Enter what you actually paid, in the currency shown above.|اكتبي المبلغ اللي دفعتيه فعلاً بعملة الخدمة الموضحة فوق.
-The date the money was paid.|اكتبي تاريخ الدفع الفعلي.
+The provider’s maximum for the year.|اكتب أقصى استخدام في السنة حسب الباقة.
+The highest usage supported by the provider.|اكتب الحد الأقصى اللي المزوّد بيدعمه لو معروف.
+Enter 1000 if the provider bills extra usage in blocks of 1000 units.|اكتب ١٠٠٠ لو المحاسبة على كل ألف وحدة زيادة.
+The least charged when paid overage applies.|أقل مبلغ ممكن يتخصم لو تجاوزت الكمية المشمولة والمزوّد بيحاسب على الزيادة.
+Enter 3 and choose months for a charge every three months.|لو الدفع كل ٣ شهور، اكتب ٣ واختار شهور.
+Enter what you actually paid, in the currency shown above.|اكتب المبلغ اللي دفعته فعلاً بعملة الخدمة الموضحة فوق.
+The date the money was paid.|اكتب تاريخ الدفع الفعلي.
 Extra charges for this service in this month.|أي رسوم زيادة حصلت في الشهر ده للخدمة دي.
-Enter the code on your invoice, such as USD or EGP.|اكتبي كود العملة اللي في الفاتورة، زي USD أو EGP.
-How often the provider charges you. For usage billing, add a usage metric.|اختاري بتدفعي كل قد إيه. لو الدفع حسب الاستخدام، أضيفي بند استخدام.
-Choose what your provider does if you go over the allowance.|اختاري اللي المزوّد بيعمله لو عديتي الكمية المشمولة. الرسوم بتتحسب عند اختيار رسوم الاستخدام الإضافي.
-Enter the charge for one increment of extra usage.|اكتبي سعر كل وحدة محاسبة إضافية. مثال: ٠٫٥٠ دولار لكل ألف رسالة زيادة.
-Keep it unpaid for an estimate. Choose paid to record a real payment.|اختاري غير مدفوع لو لسه تقدير، ومدفوع لو حصل الدفع فعلًا.
-Use a different price for this month if your bill changed.|لو سعر الخدمة اتغير في الشهر ده، اكتبي سعره الجديد هنا.
+Enter the code on your invoice, such as USD or EGP.|اكتب كود العملة اللي في الفاتورة، زي USD أو EGP.
+How often the provider charges you. For usage billing, add a usage metric.|اختار بتدفع كل قد إيه. لو الدفع حسب الاستخدام، أضف بند استخدام.
+Choose what your provider does if you go over the allowance.|اختار اللي المزوّد بيعمله لو عدّيت الكمية المشمولة. الرسوم بتتحسب عند اختيار رسوم الاستخدام الإضافي.
+Enter the charge for one increment of extra usage.|اكتب سعر كل وحدة محاسبة إضافية. مثال: ٠٫٥٠ دولار لكل ألف رسالة زيادة.
+Keep it unpaid for an estimate. Choose paid to record a real payment.|اختار غير مدفوع لو لسه تقدير، ومدفوع لو حصل الدفع فعلًا.
+Use a different price for this month if your bill changed.|لو سعر الخدمة اتغير في الشهر ده، اكتب سعره الجديد هنا.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد
@@ -364,30 +364,30 @@ Guide|الدليل
 Business guide|دليل النشاط
 Income tax|ضريبة الدخل
 Other taxes|ضرائب أخرى
-Plan the income tax reserve for the selected period.|احسبي احتياطي ضريبة الدخل للفترة المختارة.
+Plan the income tax reserve for the selected period.|احسب احتياطي ضريبة الدخل للفترة المختارة.
 Income tax estimate|تقدير ضريبة الدخل
-Use a rate appropriate for your business. This is a planning estimate, not a tax filing calculation.|استخدمي نسبة مناسبة لنشاطك. ده تقدير للتخطيط، وتقديم الإقرار له حساباته.
+Use a rate appropriate for your business. This is a planning estimate, not a tax filing calculation.|استخدم نسبة مناسبة لنشاطك. ده تقدير للتخطيط، وتقديم الإقرار له حساباته.
 Income tax rate (%)|نسبة ضريبة الدخل (%)
 Save tax rate|حفظ نسبة الضريبة
 Record a tax payment|تسجيل ضريبة مدفوعة
-Leave the rate blank to turn off estimates.|سيبي خانة النسبة فاضية لو عايزة توقفي التقدير.
+Leave the rate blank to turn off estimates.|سيب خانة النسبة فاضية لو عايز توقف التقدير.
 Profit before income tax|الربح قبل ضريبة الدخل
 Estimated income tax|ضريبة الدخل المقدّرة
 Recorded income tax payments|ضريبة الدخل المدفوعة والمسجّلة
 Remaining tax reserve|احتياطي الضريبة المتبقي
 Estimated result after income tax|صافي النتيجة بعد تقدير ضريبة الدخل
 Includes the remaining tax reserve|يشمل احتياطي الضريبة المتبقي
-Record a tax payment in the period you want it to offset. VAT and sales tax are outside this estimate.|سجّلي الضريبة المدفوعة في الفترة اللي عايزة تخصميها منها. التقدير هنا لضريبة الدخل، والقيمة المضافة وضريبة المبيعات ليهم حساب منفصل.
+Record a tax payment in the period you want it to offset. VAT and sales tax are outside this estimate.|سجّل الضريبة المدفوعة في الفترة اللي عايز تخصمها منها. التقدير هنا لضريبة الدخل، والقيمة المضافة وضريبة المبيعات ليهم حساب منفصل.
 Tax rate saved|تم حفظ نسبة الضريبة
 Tax payments|مدفوعات الضريبة
-Open tax planning|افتحي حساب الضرائب
+Open tax planning|افتح حساب الضرائب
 How taxes are calculated|إزاي الضريبة بتتحسب؟
-Save a rate to see the estimated tax and reserve.|احفظي النسبة عشان يظهر تقدير الضريبة والاحتياطي.
+Save a rate to see the estimated tax and reserve.|احفظ النسبة عشان يظهر تقدير الضريبة والاحتياطي.
 Only income tax payments dated within the selected period are included here.|هنا بتظهر مدفوعات ضريبة الدخل بتاريخ داخل الفترة المختارة بس.
 No income tax payments recorded in this period.|مفيش مدفوعات ضريبة دخل مسجّلة في الفترة دي.
-These estimates use recorded costs. Check the Taxes section for any additional reserve.|التقدير ده حسب التكاليف المسجّلة. راجعي قسم الضرائب لو محتاجة تعملي احتياطي إضافي.
-Enter a rate from 0 to 100 with up to two decimal places, or leave it blank.|اكتبي نسبة من صفر إلى ١٠٠ برقمين عشريين على الأكثر، أو سيبيها فاضية.
-Record income tax as a general expense with no product selected.|سجّلي ضريبة الدخل كمصروف عام من غير ربطها بمنتج.
+These estimates use recorded costs. Check the Taxes section for any additional reserve.|التقدير ده حسب التكاليف المسجّلة. راجع قسم الضرائب لو محتاجة تعمل احتياطي إضافي.
+Enter a rate from 0 to 100 with up to two decimal places, or leave it blank.|اكتب نسبة من صفر إلى ١٠٠ برقمين عشريين على الأكثر، أو سيبها فاضية.
+Record income tax as a general expense with no product selected.|سجّل ضريبة الدخل كمصروف عام من غير ربطها بمنتج.
 Workspace preferences|تفضيلات مساحة العمل
 Business name|اسم النشاط
 Language|اللغة
@@ -398,7 +398,7 @@ Quarterly|ربع سنوي
 Yearly|سنوي
 Low-stock alert threshold|حد تنبيه انخفاض المخزون
 Product stock alert threshold|حد تنبيه المخزون للمنتج
-Leave blank to use the workspace threshold.|سيبيها فاضية لاستخدام الحد العام للنشاط.
+Leave blank to use the workspace threshold.|سيبها فاضية لاستخدام الحد العام للنشاط.
 Stock alert threshold|حد تنبيه المخزون
 Workspace default|الحد العام
 Out-of-stock products|المنتجات النافدة
@@ -408,22 +408,22 @@ Product name or category|اسم المنتج أو تصنيفه
 Low stock only|عرض النواقص فقط
 Products shown|المنتجات المعروضة
 No products match these filters.|مفيش منتجات مطابقة للفلاتر.
-Enter a whole-number stock alert threshold.|اكتبي حد تنبيه المخزون كعدد قطع صحيح.
+Enter a whole-number stock alert threshold.|اكتب حد تنبيه المخزون كعدد قطع صحيح.
 At or below the configured stock threshold|عند حد التنبيه المحدد أو أقل منه
 Save settings|حفظ الإعدادات
 Settings saved|تم حفظ الإعدادات
-Check the workspace settings.|راجعي بيانات الإعدادات.
-Confirm the currency change first.|أكدي تغيير العملة أولًا.
-Track spending by category and product.|تابعي الصرف حسب التصنيف والمنتج.
+Check the workspace settings.|راجع بيانات الإعدادات.
+Confirm the currency change first.|أكّد تغيير العملة أولًا.
+Track spending by category and product.|تابع الصرف حسب التصنيف والمنتج.
 Spending by product|الصرف حسب المنتج
 Purchases|المشتريات
 Profit target calculator|حاسبة هدف الربح
-Uses the selected period’s recorded expenses and write-offs. Enter zero to calculate break-even.|الحساب حسب مصروفات وتالف الفترة المختارة. اكتبي صفر لحساب نقطة التعادل.
+Uses the selected period’s recorded expenses and write-offs. Enter zero to calculate break-even.|الحساب حسب مصروفات وتالف الفترة المختارة. اكتب صفر لحساب نقطة التعادل.
 Desired net profit|صافي الربح المطلوب
 Margin source|مصدر هامش الربح
 Recorded sales margin|هامش المبيعات المسجّلة
-Calculate target|احسبي الهدف
-Select a product with a positive margin or record sales with a positive gross margin.|اختاري منتج بهامش ربح موجب أو سجّلي مبيعات بهامش ربح إجمالي موجب.
+Calculate target|احسب الهدف
+Select a product with a positive margin or record sales with a positive gross margin.|اختار منتج بهامش ربح موجب أو سجّل مبيعات بهامش ربح إجمالي موجب.
 Assumes all sales are for the selected product|على افتراض إن كل المبيعات من المنتج المختار
 Estimate at the recorded gross margin|تقدير حسب هامش الربح المسجّل
 Revenue still needed|الإيراد المتبقي لتحقيق الهدف
@@ -439,13 +439,13 @@ Welcome back.|أهلًا بعودتك
 Email|البريد الإلكتروني
 Password|كلمة المرور
 Forgot password?|نسيت كلمة المرور؟
-Use 12–128 characters.|استخدمي من ١٢ إلى ١٢٨ حرفًا.
-Sign in to manage products, orders, and conversations.|سجّلي الدخول لإدارة المنتجات والطلبات والمحادثات.
+Use 12–128 characters.|استخدم من ١٢ إلى ١٢٨ حرفًا.
+Sign in to manage products, orders, and conversations.|سجّل الدخول لإدارة المنتجات والطلبات والمحادثات.
 Create your owner account.|إنشاء حساب صاحب النشاط
 Create account|إنشاء الحساب
 The first account owns this shared workspace.|الحساب الأول هو صاحب مساحة العمل.
 Owner setup required|يلزم إعداد حساب صاحب النشاط
-Set an owner password using your one-time hosting code.|عيّني كلمة مرور باستخدام كود الاستضافة لمرة واحدة.
+Set an owner password using your one-time hosting code.|عيّن كلمة مرور باستخدام كود الاستضافة لمرة واحدة.
 Set up owner access|إعداد دخول صاحب النشاط
 Reset owner access|استرجاع حساب صاحب النشاط
 Reset owner password|إعادة تعيين كلمة المرور
@@ -461,7 +461,7 @@ Verification code|كود التحقق
 Request a new code|طلب كود جديد
 Reset password|إعادة تعيين كلمة المرور
 Unable to load your workspace|تعذّر تحميل مساحة العمل
-Check that the backend is running, then refresh.|أعيدي تحميل الصفحة بعد التأكد من أن الخادم يعمل.
+Check that the backend is running, then refresh.|أعد تحميل الصفحة بعد التأكد من أن الخادم يعمل.
 Open live dashboard|فتح لوحة التحكم
 Manage products, warehouse movements, expenses and sales targets.|إدارة المنتجات وحركة المخزون والمصروفات وأهداف المبيعات.
 Business overview|نظرة عامة على النشاط
@@ -494,7 +494,7 @@ No conversations match your search.|لا توجد محادثات مطابقة ل
 ⌕ Search conversations|بحث في المحادثات
 Search conversations|بحث في المحادثات
 Your inbox is ready.|صندوق الرسائل جاهز
-Connect a social account to receive messages here.|اربطي حساب سوشيال عشان تظهر رسائله هنا.
+Connect a social account to receive messages here.|اربط حساب سوشيال عشان تظهر رسائله هنا.
 Refresh inbox|تحديث الرسائل
 Social inbox|رسائل السوشيال
 Incoming text messages from connected accounts.|الرسائل النصية الواردة من الحسابات المرتبطة.
@@ -507,8 +507,8 @@ Order assistant|مساعد الطلبات
 Product|المنتج
 Product name|اسم المنتج
 Public product description|وصف المنتج للعملاء
-Describe materials, sizes, colors, and uses. Customers and the AI assistant can see this.|اكتبي الخامة والمقاسات والألوان والاستخدامات. الوصف بيظهر للعميل والمساعد الذكي بيستخدمه.
-Use up to 1,000 characters for the public product description.|اكتبي وصف المنتج في ١٠٠٠ حرف بحد أقصى.
+Describe materials, sizes, colors, and uses. Customers and the AI assistant can see this.|اكتب الخامة والمقاسات والألوان والاستخدامات. الوصف بيظهر للعميل والمساعد الذكي بيستخدمه.
+Use up to 1,000 characters for the public product description.|اكتب وصف المنتج في ١٠٠٠ حرف بحد أقصى.
 Category|التصنيف
 Stock|المخزون
 Stock quantity|كمية المخزون
@@ -517,7 +517,7 @@ Unit cost|تكلفة الوحدة
 Selling price|سعر البيع
 Unit selling price|سعر بيع الوحدة
 Quantity|الكمية
-Choose a product|اختاري منتجًا
+Choose a product|اختار منتجًا
 Add product|إضافة منتج
 + Add product|+ إضافة منتج
 Edit product|تعديل المنتج
@@ -559,12 +559,12 @@ Low stock|مخزون منخفض
 View stock by product|عرض رصيد كل منتج
 Available units|القطع المتاحة
 Actions|الإجراءات
-Set up your business|ابدئي إعداد نشاطك
-Add your first product|ضيفي أول منتج
-Set a unit cost for at least one product|سجّلي تكلفة وحدة لمنتج
-Record your first paid sale|سجّلي أول بيع مدفوع
-Record an operating expense|سجّلي مصروفًا
-Set a monthly or quarterly sales target|حددي هدف مبيعات شهري أو ربع سنوي
+Set up your business|ابدأ إعداد نشاطك
+Add your first product|ضيف أول منتج
+Set a unit cost for at least one product|سجّل تكلفة وحدة لمنتج
+Record your first paid sale|سجّل أول بيع مدفوع
+Record an operating expense|سجّل مصروفًا
+Set a monthly or quarterly sales target|حدّد هدف مبيعات شهري أو ربع سنوي
 Complete|تم
 Profit & loss|الأرباح والخسائر
 Year|السنة
@@ -591,7 +591,7 @@ Spending by category|الصرف حسب التصنيف
 Entries|عدد البنود
 Total spent|إجمالي الصرف
 Expense entries|سجل المصروفات
-Find, review or correct entries for the selected period.|دوري على قيد أو راجعيه أو عدّليه للفترة المختارة.
+Find, review or correct entries for the selected period.|دوّر على قيد أو راجعه أو عدّليه للفترة المختارة.
 Search descriptions|بحث في وصف المصروف
 All categories|كل التصنيفات
 Clear filters|إلغاء الفلاتر
@@ -606,21 +606,21 @@ Included in product cost|ضمن تكلفة المنتج
 Deducted separately|يُخصم بشكل منفصل
 Delete|حذف
 Uncategorized|من غير تصنيف
-Choose or type a category|اختاري أو اكتبي تصنيفًا
+Choose or type a category|اختار أو اكتب تصنيفًا
 e.g. Cotton for T-shirts|مثلًا قماش قطني للتيشيرتات
 No recorded expenses this period.|مفيش مصروفات مسجّلة في الفترة دي.
 Pricing calculator|حاسبة التسعير
-Use the same period for expected units and planned fixed expenses, such as one month.|اختاري نفس الفترة لعدد القطع والمصاريف الثابتة، مثلًا شهر واحد.
-1. Build the unit cost|١. احسبي تكلفة القطعة
-2. Plan the selling price|٢. حددي سعر البيع
-3. Plan sales and expenses|٣. قدّري المبيعات والمصاريف
+Use the same period for expected units and planned fixed expenses, such as one month.|اختار نفس الفترة لعدد القطع والمصاريف الثابتة، مثلًا شهر واحد.
+1. Build the unit cost|١. احسب تكلفة القطعة
+2. Plan the selling price|٢. حدّد سعر البيع
+3. Plan sales and expenses|٣. قدّر المبيعات والمصاريف
 Choosing a product copies its saved cost and price into this estimate.|اختيار منتج بيجيب تكلفته وسعره المحفوظين للحسبة دي.
-Use the supplier price per piece, or divide batch materials and labour by the units produced.|استخدمي سعر القطعة من المورّد، أو اقسمي تكلفة الخامات والتصنيع للدفعة على عدد القطع اللي اتعملت.
-Add packaging, commissions or delivery costs you pay per sale. Leave out costs already in the first field.|ضيفي تغليف أو عمولة أو توصيل بتدفعيه عن كل قطعة. أي تكلفة اتحسبت في أول خانة اكتبيها مرة واحدة.
-The percentage of the selling price you want left after unit costs. Change the example value to suit your business.|النسبة اللي عايزة تفضل من سعر البيع بعد تكلفة القطعة. غيّري النسبة الموجودة حسب نشاطك.
-Use the price you expect the customer to pay before tax. Compare it with the suggested price below.|دخّلي سعر البيع للعميل قبل الضريبة وقارنيه بالسعر المقترح تحت.
-Enter the share of rent, subscriptions or campaign costs you want this product to cover in the period.|اكتبي نصيب المنتج من الإيجار أو الاشتراكات أو تكلفة الحملة للفترة.
-Use a realistic sales estimate for the period, based on past sales or confirmed demand.|قدّري عدد القطع المتوقع بيعها في نفس الفترة من مبيعات سابقة أو طلبات مؤكدة.
+Use the supplier price per piece, or divide batch materials and labour by the units produced.|استخدم سعر القطعة من المورّد، أو اقسم تكلفة الخامات والتصنيع للدفعة على عدد القطع اللي اتعملت.
+Add packaging, commissions or delivery costs you pay per sale. Leave out costs already in the first field.|ضيف تغليف أو عمولة أو توصيل بتدفعه عن كل قطعة. أي تكلفة اتحسبت في أول خانة اكتبها مرة واحدة.
+The percentage of the selling price you want left after unit costs. Change the example value to suit your business.|النسبة اللي عايز تفضل من سعر البيع بعد تكلفة القطعة. غيّر النسبة الموجودة حسب نشاطك.
+Use the price you expect the customer to pay before tax. Compare it with the suggested price below.|دخّل سعر البيع للعميل قبل الضريبة وقارنه بالسعر المقترح تحت.
+Enter the share of rent, subscriptions or campaign costs you want this product to cover in the period.|اكتب نصيب المنتج من الإيجار أو الاشتراكات أو تكلفة الحملة للفترة.
+Use a realistic sales estimate for the period, based on past sales or confirmed demand.|قدّر عدد القطع المتوقع بيعها في نفس الفترة من مبيعات سابقة أو طلبات مؤكدة.
 Estimated budget breakdown|تفصيل الميزانية التقديرية
 Expected sales revenue|إيراد المبيعات المتوقع
 Costs for the units sold|تكلفة القطع المتوقع بيعها
@@ -629,19 +629,19 @@ Expected profit or loss before tax|الربح أو الخسارة المتوقع
 Minimum price to cover costs|أقل سعر يغطي التكاليف
 A positive unit cost is needed to suggest a price.|محتاجين تكلفة موجبة للقطعة عشان نقترح سعر.
 Calculated from unit cost and target margin.|محسوب من تكلفة القطعة والهامش المستهدف.
-Taken from your proposed selling price.|ده السعر اللي دخلتيه في خانة سعر البيع.
-Taken from your budget for the selected period.|ده المبلغ اللي حددتيه في ميزانية الفترة.
+Taken from your proposed selling price.|ده السعر اللي دخلته في خانة سعر البيع.
+Taken from your budget for the selected period.|ده المبلغ اللي حددته في ميزانية الفترة.
 The selling price must exceed the unit cost to cover fixed expenses.|سعر البيع لازم يكون أعلى من تكلفة القطعة عشان يغطي المصاريف الثابتة.
 Rounded up to whole units|اتقرّب لأعلى لعدد قطع صحيح
 At the expected sales volume, rounded up|حسب عدد القطع المتوقع، والسعر اتقرّب لأعلى
 Pricing|التسعير
 Product pricing|تسعير المنتجات
-Compare estimates before setting a price in your catalog.|قارني التقديرات قبل ما تحددي السعر في الكتالوج.
-Proposed selling price|سعر البيع اللي عايزة تجربيه
-Leave blank to use the suggested price|سيبيها فاضية لاستخدام السعر المقترح
+Compare estimates before setting a price in your catalog.|قارن التقديرات قبل ما تحدد السعر في الكتالوج.
+Proposed selling price|سعر البيع اللي عايز تجربه
+Leave blank to use the suggested price|سيبها فاضية لاستخدام السعر المقترح
 Expected units sold|عدد القطع المتوقع بيعها
 Estimates only. Prices, orders and financial reports are not updated.|الأرقام تقديرية. تجربة السعر هنا ما بتغيّرش أسعار المنتجات أو الطلبات أو التقارير.
-Enter a selling price greater than zero or a positive cost to calculate a suggested price.|دخّلي سعر بيع أكبر من صفر أو تكلفة موجبة عشان نحسب سعر مقترح.
+Enter a selling price greater than zero or a positive cost to calculate a suggested price.|دخّل سعر بيع أكبر من صفر أو تكلفة موجبة عشان نحسب سعر مقترح.
 Total cost per unit|إجمالي تكلفة القطعة
 Based on the target margin|حسب هامش الربح المستهدف
 Selling price used|سعر البيع المستخدم في الحساب
@@ -650,8 +650,8 @@ Before fixed expenses and tax|قبل المصاريف الثابتة والضر�
 Margin at this price|هامش الربح بالسعر ده
 Expected profit or loss|إجمالي الربح أو الخسارة المتوقعة
 For the expected units, after fixed expenses and before tax|للعدد المتوقع، بعد المصاريف الثابتة وقبل الضريبة
-Open warehouse ↗|افتحي المخزن ↗
-Check stock, add or remove units, and review movement history.|راجعي المخزون وسجّلي الزيادة أو السحب وتابعي سجل الحركة.
+Open warehouse ↗|افتح المخزن ↗
+Check stock, add or remove units, and review movement history.|راجع المخزون وسجّل الزيادة أو السحب وتابع سجل الحركة.
 Stock value at cost|قيمة المخزون بالتكلفة
 Includes products with a saved unit cost|تشمل المنتجات اللي ليها تكلفة وحدة مسجّلة
 Stock by product|المخزون لكل منتج
@@ -665,16 +665,16 @@ Product cost per unit|تكلفة المنتج للقطعة
 Other cost per unit|تكلفة إضافية للقطعة
 Target margin (%)|هامش الربح المستهدف (%)
 Planned fixed expenses|المصاريف الثابتة المتوقعة
-Calculate|احسبي
+Calculate|احسب
 Suggested selling price|سعر البيع المقترح
 Amount left per unit|المتبقي من كل قطعة
 Units to cover fixed expenses|عدد القطع لتغطية المصاريف الثابتة
 Sales targets|أهداف المبيعات
 Product targets|أهداف كل منتج
-Set a separate unit goal for each product.|حددي هدف عدد قطع لكل منتج لوحده.
+Set a separate unit goal for each product.|حدّد هدف عدد قطع لكل منتج لوحده.
 Save product target|حفظ هدف المنتج
 Product target saved|تم حفظ هدف المنتج
-Add a product to set its target.|ضيفي منتج عشان تحددي هدفه.
+Add a product to set its target.|ضيف منتج عشان تحدد هدفه.
 Remaining units|القطع المتبقية
 Target achieved|نسبة تحقيق الهدف
 From monthly targets|من الأهداف الشهرية
@@ -687,15 +687,15 @@ Total remaining across product targets|إجمالي القطع المتبقية 
 Combined target achieved|نسبة تحقيق الهدف المجمع
 Estimated target revenue|الإيراد المتوقع عند تحقيق الهدف
 At current product prices|حسب أسعار المنتجات الحالية
-For each product, an explicit quarterly target takes priority. Otherwise, the quarter adds its saved monthly targets.|لو حطيتي هدف ربع سنوي للمنتج بيتحسب هو. ولو مفيش، بنجمع أهدافه الشهرية المسجّلة في الربع.
+For each product, an explicit quarterly target takes priority. Otherwise, the quarter adds its saved monthly targets.|لو حطيت هدف ربع سنوي للمنتج بيتحسب هو. ولو مفيش، بنجمع أهدافه الشهرية المسجّلة في الربع.
 Margin after linked costs|هامش الربح بعد المصاريف المرتبطة
-Choose a product, period, and whole-number target.|اختاري المنتج والفترة واكتبي عدد قطع صحيح.
-Set a revenue goal and a unit goal for the same period.|حددي هدف الإيراد وهدف عدد القطع لنفس الفترة.
+Choose a product, period, and whole-number target.|اختار المنتج والفترة واكتب عدد قطع صحيح.
+Set a revenue goal and a unit goal for the same period.|حدّد هدف الإيراد وهدف عدد القطع لنفس الفترة.
 Units target|هدف عدد القطع
 Estimate using|التقدير باستخدام
 Average recorded sale|متوسط سعر وهامش المبيعات المسجّلة
 Save targets|حفظ الأهداف
-Enter zero to clear a target.|اكتبي صفر لإلغاء أي هدف.
+Enter zero to clear a target.|اكتب صفر لإلغاء أي هدف.
 Paid sales|المبيعات المدفوعة
 Units left for unit target|القطع المتبقية لهدف عدد القطع
 Extra units for revenue target|القطع الإضافية المطلوبة لهدف الإيراد
@@ -715,8 +715,8 @@ Products after linked costs|ربح المنتجات بعد مصاريفها ال
 Linked costs|المصاريف المرتبطة
 Profit after linked costs|الربح بعد المصاريف المرتبطة
 No products yet.|مفيش منتجات لسه.
-Select a product with a price and a positive unit margin, or record profitable sales, to estimate break-even.|اختاري منتج بسعر وهامش موجب أو سجّلي مبيعات مربحة عشان يظهر تقدير نقطة التعادل.
-Enter a valid period, revenue target and whole-number unit target.|اختاري فترة واكتبي هدف إيراد صالح وعدد قطع صحيح.
+Select a product with a price and a positive unit margin, or record profitable sales, to estimate break-even.|اختار منتج بسعر وهامش موجب أو سجّل مبيعات مربحة عشان يظهر تقدير نقطة التعادل.
+Enter a valid period, revenue target and whole-number unit target.|اختار فترة واكتب هدف إيراد صالح وعدد قطع صحيح.
 Target period|فترة الهدف
 Revenue target|الإيراد المستهدف
 Save target|حفظ الهدف
@@ -745,11 +745,11 @@ Transportation|المواصلات
 Shipping|الشحن
 Other|أخرى
 Email or password is incorrect.|البريد الإلكتروني أو كلمة المرور غير صحيحة.
-Add OWNER_EMAIL and OWNER_ACCESS_CODE to the Render service and deploy the saved settings.|ضيفي OWNER_EMAIL وOWNER_ACCESS_CODE في إعدادات Render واحفظي وانشري التحديث.
-Set OWNER_EMAIL to a valid email address in Render, then save and deploy.|اكتبي بريد إلكتروني صحيح في OWNER_EMAIL في Render ثم احفظي وانشري.
-Set OWNER_ACCESS_CODE to a new code of 32–128 English letters, digits, underscores, or hyphens in Render, then save and deploy.|حطي كود جديد من ٣٢ إلى ١٢٨ حرفًا إنجليزيًا أو رقمًا أو شرطة في OWNER_ACCESS_CODE في Render ثم احفظي وانشري.
-This code was used. Sign in with the password you saved, or generate a fresh code in Render and deploy.|الكود اتستخدم. ادخلي بكلمة المرور اللي حفظتيها أو ولّدي كود جديد في Render وانشري التعديل.
-Enter the one-time code you set in the hosting environment, then choose a new password.|اكتبي كود الاستضافة لمرة واحدة واختاري كلمة مرور جديدة.
+Add OWNER_EMAIL and OWNER_ACCESS_CODE to the Render service and deploy the saved settings.|ضيف OWNER_EMAIL وOWNER_ACCESS_CODE في إعدادات Render واحفظ وانشر التحديث.
+Set OWNER_EMAIL to a valid email address in Render, then save and deploy.|اكتب بريد إلكتروني صحيح في OWNER_EMAIL في Render ثم احفظ وانشر.
+Set OWNER_ACCESS_CODE to a new code of 32–128 English letters, digits, underscores, or hyphens in Render, then save and deploy.|حط كود جديد من ٣٢ إلى ١٢٨ حرفًا إنجليزيًا أو رقمًا أو شرطة في OWNER_ACCESS_CODE في Render ثم احفظ وانشر.
+This code was used. Sign in with the password you saved, or generate a fresh code in Render and deploy.|الكود اتستخدم. ادخل بكلمة المرور اللي حفظتها أو ولّد كود جديد في Render وانشر التعديل.
+Enter the one-time code you set in the hosting environment, then choose a new password.|اكتب كود الاستضافة لمرة واحدة واختار كلمة مرور جديدة.
 Email recovery is unavailable until the hosting administrator configures it.|استرجاع كلمة المرور بالبريد يحتاج تفعيل إرسال البريد من الاستضافة.
 The hosting recovery code is invalid, disabled, or already used.|كود الاستضافة غير صالح أو غير مفعّل أو اتستخدم قبل كده.
 Text messages appear in the inbox after the Meta account is connected.|الرسائل النصية بتظهر في صندوق الرسائل بعد ربط حساب Meta.
@@ -759,10 +759,10 @@ Setup required|الربط مطلوب
 Webhook address|عنوان الـWebhook
 Copy address|نسخ العنوان
 Address copied|تم نسخ العنوان
-Address selected. Copy it to your clipboard.|تم تحديد العنوان. انسخيه للحافظة.
+Address selected. Copy it to your clipboard.|تم تحديد العنوان. انسخه للحافظة.
 Conversations|المحادثات
-Subscribe your WhatsApp Business, Instagram or Messenger account in the Meta app settings.|اربطي حساب واتساب بيزنس أو إنستجرام أو ماسنجر من إعدادات تطبيق Meta.
-Configure META_APP_SECRET and META_VERIFY_TOKEN on the hosting service to enable the webhook.|أضيفي META_APP_SECRET وMETA_VERIFY_TOKEN في الاستضافة لتفعيل استقبال الرسائل.
+Subscribe your WhatsApp Business, Instagram or Messenger account in the Meta app settings.|اربط حساب واتساب بيزنس أو إنستجرام أو ماسنجر من إعدادات تطبيق Meta.
+Configure META_APP_SECRET and META_VERIFY_TOKEN on the hosting service to enable the webhook.|أضف META_APP_SECRET وMETA_VERIFY_TOKEN في الاستضافة لتفعيل استقبال الرسائل.
 WhatsApp|واتساب
 Instagram|إنستجرام
 Messenger|ماسنجر
@@ -797,7 +797,7 @@ Inquiries|الاستفسارات
 Inactive chats|المحادثات غير النشطة
 Price concerns|الاستفسارات عن الأسعار
 Product catalog|كتالوج المنتجات
-Add your first product to start tracking stock.|ضيفي أول منتج عشان يبدأ تتبع المخزون.
+Add your first product to start tracking stock.|ضيف أول منتج عشان يبدأ تتبع المخزون.
 No products in the warehouse.|مفيش منتجات في المخزون.
 Product saved|تم حفظ المنتج
 Order created|تم إنشاء الطلب
@@ -823,25 +823,25 @@ Retail stock value is not inventory cost or realized revenue.|ده سعر بيع
 Revenue|الإيراد
 Sales totals use paid orders only. Stock shows current inventory across all channels.|إجمالي المبيعات من الطلبات المدفوعة، والمخزون يشمل كل القنوات.
 Stock left|المخزون المتبقي
-Trace every sales total back to an order record.|راجعي الطلبات اللي بتكوّن إجمالي المبيعات.
+Trace every sales total back to an order record.|راجع الطلبات اللي بتكوّن إجمالي المبيعات.
 Website customer accounts and conversation activity.|حسابات الموقع المسجّلة سابقًا وسجل المحادثات.
 YOUR CATALOG|كتالوج النشاط
 YOUR SALES, CONNECTED|إدارة المبيعات
 SALES & INVENTORY INTELLIGENCE|تحليلات المبيعات والمخزون
 PEOPLE, NOT JUST LEADS|إدارة العملاء
-Estimate a selling price and how many units would cover your planned expenses.|احسبي سعر البيع وعدد القطع اللازمة لتغطية المصاريف المخططة.
+Estimate a selling price and how many units would cover your planned expenses.|احسب سعر البيع وعدد القطع اللازمة لتغطية المصاريف المخططة.
 Last 50 recorded movements|آخر ٥٠ حركة مسجّلة
-Select this if the amount is already accounted for in the product cost used to calculate profit.|اختاري ده لو المبلغ اتحسب بالفعل ضمن تكلفة المنتج في تقرير الربح.
-Track paid revenue toward independent monthly and quarterly goals.|تابعي الإيراد المدفوع مقارنة بأهداف الشهر والربع سنة.
+Select this if the amount is already accounted for in the product cost used to calculate profit.|اختار ده لو المبلغ اتحسب بالفعل ضمن تكلفة المنتج في تقرير الربح.
+Track paid revenue toward independent monthly and quarterly goals.|تابع الإيراد المدفوع مقارنة بأهداف الشهر والربع سنة.
 Units|القطع
-Use a negative quantity to remove stock. Damage or loss reduces net profit at the saved unit cost.|اكتبي كمية بالسالب للسحب من المخزون. التالف أو الفاقد يخصم تكلفة الوحدة من صافي الربح.
+Use a negative quantity to remove stock. Damage or loss reduces net profit at the saved unit cost.|اكتب كمية بالسالب للسحب من المخزون. التالف أو الفاقد يخصم تكلفة الوحدة من صافي الربح.
 Paid orders reduce available stock and record sales revenue.|الطلب المدفوع بيخصم من المخزون وبيسجّل الإيراد.
-Grow your catalog with a new product.|ضيفي منتج للكتالوج.
-Choose a currency and confirm how existing amounts are interpreted.|اختاري العملة وأكدي تطبيقها على الأرقام الحالية.
+Grow your catalog with a new product.|ضيف منتج للكتالوج.
+Choose a currency and confirm how existing amounts are interpreted.|اختار العملة وأكّد تطبيقها على الأرقام الحالية.
 Expense deleted|تم حذف المصروف
 Payment confirmed and stock updated|تم تأكيد الدفع وتحديث المخزون
-Enter a valid unit cost.|اكتبي تكلفة صحيحة للوحدة.
-Saved. Refresh the workspace to see the update.|تم الحفظ. حدّثي الصفحة لعرض التغيير.
+Enter a valid unit cost.|اكتب تكلفة صحيحة للوحدة.
+Saved. Refresh the workspace to see the update.|تم الحفظ. حدّث الصفحة لعرض التغيير.
 At the suggested selling price|على أساس سعر البيع المقترح
 After the unit costs entered above|بعد تكلفة الوحدة المُدخلة
 Rounded up to the nearest cent|تم التقريب لأعلى لأقرب جزء من مئة
@@ -871,7 +871,7 @@ export function translate(text){
   [/^Based on paid sales, recorded expenses and inventory write-offs\. (.+) · (.+)\.$/,(_,code,zone)=>'الحساب بناءً على المبيعات المدفوعة والمصاريف وإهلاك المخزون. '+code+' · '+zone+'.'],
   [/^(\d+) available$/,(_,n)=>n+' متاح'],
   [/^(\d+) paid units$/,(_,n)=>n+' قطعة مدفوعة'],
-  [/^Recorded spending for (.+)\. Change the report period above to see another month, quarter, or year\.$/,(_,p)=>'المصروفات المسجّلة للفترة '+p+'. غيّري فترة التقرير لاختيار شهر أو ربع سنة أو سنة.'],
+  [/^Recorded spending for (.+)\. Change the report period above to see another month, quarter, or year\.$/,(_,p)=>'المصروفات المسجّلة للفترة '+p+'. غيّر فترة التقرير لاختيار شهر أو ربع سنة أو سنة.'],
   [/^Margin after linked costs (.+)$/,( _,n)=>'هامش الربح بعد المصاريف المرتبطة '+n],
   [/^Gross margin (.+)$/,(_,n)=>'هامش الربح الإجمالي '+n],
   [/^Net margin (.+)$/,(_,n)=>'هامش الربح الصافي '+n],
