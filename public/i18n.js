@@ -351,6 +351,12 @@ Enter what you actually paid, in the payment currency.|اكتب المبلغ ا�
 Current subscription price|سعر الاشتراك الحالي
 Current monthly estimate|التقدير الشهري الحالي
 Exchange rate required|سعر الصرف مطلوب
+Correct payment|تصحيح الدفعة
+Corrected payment|تم تصحيح الدفعة
+Previously recorded amount|المبلغ المسجل قبل التصحيح
+Reason for correction|سبب التصحيح
+Save correction|حفظ التصحيح
+Payment changed. Refresh and try again.|بيانات الدفعة اتغيرت. حدّث الصفحة وحاول تاني.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد

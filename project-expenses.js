@@ -125,7 +125,7 @@ export async function projectExpenseRoutes(req,res,route,{body,invalid,json}){
   const previous=new Date(input.month+'-01T00:00:00Z');
   previous.setUTCMonth(previous.getUTCMonth()-1);
   const result=await pool.query(`INSERT INTO project_expense_records(project_id,service_id,month,snapshot,paid)
-   SELECT r.project_id,r.service_id,$2, (r.snapshot-'actual'-'paymentCurrency'-'estimateRate'-'paymentDate'-'rate'-'rateMonth'-'converted'-'estimate'-'usage') ||
+   SELECT r.project_id,r.service_id,$2, (r.snapshot-'actual'-'paymentCurrency'-'estimateRate'-'corrections'-'paymentDate'-'rate'-'rateMonth'-'converted'-'estimate'-'usage') ||
    jsonb_build_object('usage', '{}'::jsonb),false
    FROM project_expense_records r JOIN external_services s ON s.id=r.service_id AND s.project_id=r.project_id
    WHERE r.project_id=$1 AND r.month=$3 AND NOT s.archived AND r.snapshot->'config'->>'billing'<>'once'
@@ -141,17 +141,25 @@ export async function projectExpenseRoutes(req,res,route,{body,invalid,json}){
    const {rows:[item]}=await client.query('SELECT config,archived FROM external_services WHERE project_id=$1 AND id=$2 FOR UPDATE',[projectId,id]);
    if(!item){await client.query('ROLLBACK');return json(res,404,{error:'Service not found.'});}
    const {rows:[existing]}=await client.query('SELECT snapshot,paid FROM project_expense_records WHERE project_id=$1 AND service_id=$2 AND month=$3',[projectId,id,input.month]);
-   if(item.archived||existing?.paid){
+   const correction=input.correction===true;
+   const audit=existing?.snapshot.corrections??[];
+   if(correction&&(!existing?.paid||input.revision!==audit.length)){
+    await client.query('ROLLBACK');
+    return json(res,409,{error:'Payment changed. Refresh and try again.'});
+   }
+   if(!correction&&(item.archived||existing?.paid)){
     await client.query('ROLLBACK');return json(res,409,{error:'Archived services and confirmed payments cannot be changed.'});
    }
    const config=structuredClone(existing?.snapshot.config??item.config);
-   let paid=input.paid===true,actual,paymentCurrency,paymentDate,notes,usage,extra,estimate;
+   const paid=correction||input.paid===true;
+   let actual,paymentCurrency,paymentDate,notes,usage,extra,estimate,reason;
    try{
     if(input.price!==undefined&&input.price!=='')config.price=numeric(input.price);
     actual=paid?numeric(input.actual):null;
     paymentCurrency=paid?currency(input.paymentCurrency??config.currency):null;
     paymentDate=paid?date(input.paymentDate):'';
     if(paid&&(!paymentDate||input.actual===''||input.actual==null))throw Error('Enter the paid amount and payment date.');
+    if(correction)reason=text(input.reason,500,true);
     notes=text(input.notes??'',500);
     extra=numeric(input.extra);
     usage=Object.fromEntries(config.metrics.map((metric,index)=>[index,numeric(input.usage?.[index]??metric.current,4)]));
@@ -166,8 +174,18 @@ export async function projectExpenseRoutes(req,res,route,{body,invalid,json}){
    if((paid||input.rateMonth)&&rate===null)return invalid('Enter an exchange rate or select a previous rate.');
    const estimateRate=source===config.currency?rate:await findRate(config.currency,input.month);
    const converted=convert(paid?decimal(actual):estimate,rate);
-   const snapshot={config,usage,extra,estimate:String(estimate),actual,paymentCurrency,paymentDate,notes,rate,estimateRate,
-    rateMonth:rate?rateMonth:null,converted:converted===null?null:String(converted)};
+   const convertedValue=converted===null?null:String(converted);
+   let snapshot={config,usage,extra,estimate:String(estimate),actual,paymentCurrency,paymentDate,notes,rate,estimateRate,
+    rateMonth:rate?rateMonth:null,converted:convertedValue};
+   if(correction){
+    const {actual:previousAmount,paymentDate:previousDate,rate:previousRate,rateMonth:previousMonth,
+     converted:previousConverted}=existing.snapshot;
+    snapshot={...existing.snapshot,actual,paymentCurrency,paymentDate,rate,rateMonth,converted:convertedValue,
+     estimateRate:Object.hasOwn(existing.snapshot,'estimateRate')?existing.snapshot.estimateRate:previousRate,
+     corrections:[...audit,{reason,correctedAt:new Date().toISOString(),actual:previousAmount,paymentDate:previousDate,
+      paymentCurrency:existing.snapshot.paymentCurrency??config.currency,rate:previousRate,
+      rateMonth:previousMonth,converted:previousConverted}]};
+   }
    await client.query(`INSERT INTO project_expense_records(project_id,service_id,month,snapshot,paid) VALUES($1,$2,$3,$4,$5)
     ON CONFLICT(project_id,service_id,month) DO UPDATE SET snapshot=EXCLUDED.snapshot,paid=EXCLUDED.paid`,
     [projectId,id,input.month,snapshot,paid]);

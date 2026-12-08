@@ -176,6 +176,22 @@ function recordForm(details,item,month){
  ${submit('Save monthly record')}</form>`;
 }
 
+function correctionForm(row){
+ const snap=row.snapshot;
+ const source=snap.paymentCurrency??snap.config.currency;
+ return `<form data-record-form="${row.service_id}" data-record-month="${row.month}" data-correction="${snap.corrections?.length??0}"
+  data-service-currency="${source}" data-saved-rate-month="${esc(snap.rateMonth)}" class="project-form">
+  <input type="hidden" name="paid" value="yes">
+  <p class="project-wide"><span>Previously recorded amount</span> <bdi>${fmt(decimal(snap.actual),source)}</bdi></p>
+  ${currency('Payment currency','paymentCurrency',source)}
+  ${field('Actual paid amount','actual',snap.actual,'type="number" min="0" step="0.01"')}
+  ${date('Payment date','paymentDate',snap.paymentDate)}
+  <label data-payment-rate>Exchange rate month<select name="rateMonth"></select></label>
+  ${field('Reason for correction','reason','','maxlength="500" required')}
+  <p class="project-wide" data-payment-preview role="status"></p>
+  ${submit('Save correction')}</form>`;
+}
+
 function history(details,month){
  const previous=nextMonth(month,-1);
  const records=details.records.filter(row=>[month,previous].includes(row.month));
@@ -190,7 +206,7 @@ function history(details,month){
  details.services.some(item=>!item.archived)?'<p>All active services have a confirmed payment for this month. Choose another month to add a record.</p>':
  '<button type="button" class="primary" data-service-new>Add service</button>'}
  </div>
- <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Month</th><th>Original amount</th><th>Reporting amount</th><th>Exchange rate</th><th>Payment status</th><th>Compared with previous month</th></tr></thead><tbody>
+ <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Month</th><th>Original amount</th><th>Reporting amount</th><th>Exchange rate</th><th>Payment status</th><th>Compared with previous month</th><th>Actions</th></tr></thead><tbody>
  ${records.map(row=>{
   const snap=row.snapshot;
   const amountInCurrency=snap.actual!=null?decimal(snap.actual):BigInt(snap.estimate??'0');
@@ -205,8 +221,10 @@ function history(details,month){
   return `<tr><td data-user-content>${esc(snap.config.name)}</td><td>${row.month}</td><td>${snap.estimate!=null||row.paid?fmt(amountInCurrency,originalCurrency):'—'}</td>
   <td>${snap.converted!=null?fmt(BigInt(snap.converted),ccy):'—'}</td><td><bdi>${esc(snap.rate??'—')}</bdi></td>
   <td>${row.paid?'Paid':'Unpaid'}</td><td>${difference===null?'—':fmt(difference,ccy)} ${change?`<bdi>(${change})</bdi>`:''}
-  ${sameCurrency&&originalCurrency!==ccy?`<small>${fmt(amountInCurrency-beforeAmount,originalCurrency)}</small>`:''}</td></tr>`;
- }).join('')||'<tr><td colspan="7">No saved monthly records.</td></tr>'}</tbody></table></div>`);
+  ${sameCurrency&&originalCurrency!==ccy?`<small>${fmt(amountInCurrency-beforeAmount,originalCurrency)}</small>`:''}</td>
+  <td>${row.paid?`<button type="button" data-correct-payment="${row.service_id}" data-record-month="${row.month}">Correct payment</button>
+  ${snap.corrections?.length?`<small>Corrected payment</small>`:''}`:''}</td></tr>`;
+ }).join('')||'<tr><td colspan="8">No saved monthly records.</td></tr>'}</tbody></table></div>`);
 }
 
 export async function openProjectExpenses(root,api){
@@ -310,6 +328,7 @@ export async function openProjectExpenses(root,api){
  }
  function syncPayment(form,rebuildRates){
   const paid=form.elements.paid.value==='yes';
+  const month=form.dataset.recordMonth??selectedMonth;
   const source=paid?form.elements.paymentCurrency.value:form.dataset.serviceCurrency;
   const target=details.project.currency;
   const rates=form.elements.rateMonth;
@@ -325,7 +344,7 @@ export async function openProjectExpenses(root,api){
   rates.disabled=!showRate;
   if(rebuildRates){
    const chosen=rates.value||form.dataset.savedRateMonth;
-   const available=details.rates.filter(rate=>rate.source===source&&rate.month<=selectedMonth);
+   const available=details.rates.filter(rate=>rate.source===source&&rate.month<=month);
    rates.innerHTML='<option value="">'+esc(translate('Use selected month'))+'</option>'+
     available.map(rate=>`<option value="${rate.month}">${rate.month} · ${esc(rate.rate)}</option>`).join('');
    rates.value=available.some(rate=>rate.month===chosen)?chosen:'';
@@ -334,7 +353,7 @@ export async function openProjectExpenses(root,api){
   preview.hidden=!paid;
   preview.replaceChildren();
   if(!paid||!/^[A-Z]{3}$/.test(source)||!form.elements.actual.value)return;
-  const rate=rateFor(details,source,rates.disabled?selectedMonth:rates.value||selectedMonth);
+  const rate=rateFor(details,source,rates.disabled?month:rates.value||month);
   let paidAmount;
   try{paidAmount=decimal(form.elements.actual.value);}catch{return;}
   const result=convert(paidAmount,rate);
@@ -367,6 +386,13 @@ export async function openProjectExpenses(root,api){
    if(metrics.children.length<12)metrics.insertAdjacentHTML('beforeend',metricRow());
   }
   if(button.matches('[data-remove-metric]'))button.closest('fieldset').remove();
+  if(button.matches('[data-correct-payment]')){
+   const row=details.records.find(record=>record.service_id===Number(button.dataset.correctPayment)&&record.month===button.dataset.recordMonth);
+   if(row?.paid){
+    showDialog('Correct payment',correctionForm(row));
+    syncPayment(dialog.querySelector('[data-record-form]'),true);
+   }
+  }
   if(button.matches('[data-record-edit],[data-history-add]')){
    const item=matched??details.services.find(service=>service.id===Number(root.querySelector('[data-history-service]').value));
    showDialog('Monthly record',recordForm(details,item,selectedMonth));
@@ -409,7 +435,8 @@ export async function openProjectExpenses(root,api){
      await request(projectId+'/services'+(serviceDraft?'/'+serviceDraft:''),serviceDraft?'PUT':'POST',data);
     }else if(form.matches('[data-rate-form]'))await request(projectId+'/rates','PUT',data);
     else if(form.matches('[data-record-form]')){
-     data.month=selectedMonth;data.paid=data.paid==='yes';
+     data.month=form.dataset.recordMonth??selectedMonth;data.paid=data.paid==='yes';
+     if(form.hasAttribute('data-correction')){data.correction=true;data.revision=Number(form.dataset.correction);}
      data.usage=Object.fromEntries(Object.entries(data).filter(([key])=>key.startsWith('usage-')).map(([key,value])=>[key.slice(6),value]));
      await request(projectId+'/records/'+form.dataset.recordForm,'PUT',data);
     }
