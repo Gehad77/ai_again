@@ -183,6 +183,129 @@ Conditions and deadlines for returns or exchanges.|الشروط والمدة ا�
 Additional notes and approved answers.|ملاحظات إضافية وإجابات معتمدة للمساعد.
 Store description can be up to 500 characters.|وصف النشاط ممكن يكون لحد ٥٠٠ حرف.
 Each assistant policy can be up to 1000 characters.|كل سياسة ممكن تكون لحد ١٠٠٠ حرف.
+Project Expenses & Subscriptions|مصاريف المشاريع والاشتراكات
+Project|المشروع
+New project|مشروع جديد
+Create your first project|اعملي أول مشروع
+Create project|إنشاء المشروع
+Project name|اسم المشروع
+Reporting currency|عملة التقارير
+Original currency|العملة الأصلية
+Source currency|عملة المصدر
+Monthly budget|الميزانية الشهرية
+Annual budget|الميزانية السنوية
+Remaining monthly budget|المتبقي من الميزانية الشهرية
+Save project|حفظ المشروع
+External services|الخدمات الخارجية
+Add your first service.|ضيفي أول خدمة.
+Add service|إضافة خدمة
+Edit service|تعديل الخدمة
+Save service|حفظ الخدمة
+Service name|اسم الخدمة
+Plan name|اسم الباقة
+Provider|المزوّد
+Provider website|موقع المزوّد
+Provider dashboard|لوحة تحكم المزوّد
+Pricing page|صفحة الأسعار
+Purpose|الغرض من الخدمة
+Service details|تفاصيل الخدمة
+Service status|حالة الخدمة
+Billing frequency|دورة الفوترة
+Free|مجاني
+Daily|يومي
+Weekly|أسبوعي
+Semi-annually|نصف سنوي
+Annually|سنوي
+Every two years|كل سنتين
+Custom interval|فترة مخصصة
+One-time payment|دفعة لمرة واحدة
+Pay-as-you-go|ادفعي حسب الاستهلاك
+Usage-based|حسب الاستخدام
+Hybrid billing|اشتراك واستخدام
+Interval|طول الفترة
+Interval unit|وحدة الفترة
+Months|شهور
+Days|أيام
+Subscription price|سعر الاشتراك
+Registration price|سعر التسجيل
+Renewal price|سعر التجديد
+Setup fees|رسوم التأسيس
+Monthly additional fees|رسوم شهرية إضافية
+Percentage fees (%)|رسوم بنسبة مئوية
+Taxes (%)|نسبة الضريبة
+Discount amount|قيمة الخصم
+Discount expires|انتهاء الخصم
+Start date|تاريخ البداية
+Next payment|الدفعة القادمة
+Renewal date|تاريخ التجديد
+Expiration date|تاريخ الانتهاء
+Last payment|آخر دفعة
+Free trial expires|انتهاء التجربة المجانية
+Automatic renewal|التجديد التلقائي
+Payment method label|اسم طريقة الدفع
+Usage and limits|الاستخدام والحدود
+Usage metric|بند استخدام
+Measurement unit|وحدة القياس
+Current monthly usage|الاستخدام الشهري الحالي
+Free allowance|الكمية المجانية
+Included allowance|الكمية المشمولة في الباقة
+Daily limit|الحد اليومي
+Monthly limit|الحد الشهري
+Annual limit|الحد السنوي
+Maximum supported usage|أقصى استخدام مدعوم
+Action after allowance|التصرف بعد تجاوز الكمية المشمولة
+Additional usage charges|رسوم الاستخدام الإضافي
+Service suspension|إيقاف الخدمة
+Manual upgrade|ترقية يدوية
+Automatic provider upgrade|ترقية تلقائية من المزوّد
+Unknown|غير محدد
+Price per billing increment|سعر وحدة المحاسبة
+Billing increment|حجم وحدة المحاسبة
+Minimum charge|الحد الأدنى للرسوم
+Add usage metric|إضافة بند استخدام
+Remove metric|إزالة البند
+Estimated monthly expenses|المصروفات الشهرية المقدّرة
+12-month forecast|تقدير مصروفات ١٢ شهر
+Actual paid expenses|المصروفات المدفوعة فعليًا
+Fixed charges|تكاليف ثابتة
+Variable charges|تكاليف متغيرة
+One-time charges|تكاليف لمرة واحدة
+Active services|الخدمات النشطة
+* Partial total. Add the missing monthly exchange rates to include all expenses.|* إجمالي جزئي. ضيفي أسعار الصرف الناقصة عشان تحسبي كل المصروفات.
+Copy previous month|نسخ الشهر السابق
+records copied|سجلات اتنسخت
+Original price|السعر الأصلي
+Monthly estimate|التقدير الشهري
+Monthly record|سجل الشهر
+Above monthly limit|أعلى من الحد الشهري
+Duplicate|نسخ الخدمة
+Archive|أرشفة
+Archived|مؤرشفة
+Edit project|تعديل المشروع
+Price for this month|السعر في الشهر ده
+Additional charges|رسوم إضافية
+Use selected month|استخدمي سعر الشهر المحدد
+Exchange rate month|شهر سعر الصرف
+Payment status|حالة الدفع
+Unpaid|غير مدفوع
+Actual paid amount|المبلغ المدفوع فعليًا
+Payment date|تاريخ الدفع
+Save monthly record|حفظ سجل الشهر
+Expense history|سجل المصروفات
+Saved amounts keep their original price and exchange rate.|السجلات المحفوظة بتحتفظ بالسعر الأصلي وسعر الصرف.
+Original amount|المبلغ الأصلي
+Reporting amount|المبلغ بعملة التقارير
+Compared with previous month|الفرق عن الشهر السابق
+No saved monthly records.|مفيش سجلات شهرية محفوظة.
+Monthly exchange rates|أسعار الصرف الشهرية
+Exchange rate|سعر الصرف
+Enter how much one unit of the source currency costs in your reporting currency.|اكتبي قيمة وحدة واحدة من العملة الأصلية بعملة التقارير.
+Save exchange rate|حفظ سعر الصرف
+Enter an exchange rate or select a previous rate.|ضيفي سعر الصرف أو اختاري سعر شهر سابق.
+Enter the paid amount and payment date.|اكتبي المبلغ المدفوع وتاريخ الدفع.
+Archived services and confirmed payments cannot be changed.|الخدمات المؤرشفة والدفعات المؤكدة ما ينفعش تتعدل.
+Remaining allowance|المتبقي من الكمية المشمولة
+Recurring prices are spread across their billing period. Actual payments appear separately.|التقدير بيوزّع سعر الاشتراك على فترة الفوترة. الدفعات الفعلية بتظهر لوحدها.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد

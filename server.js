@@ -1,3 +1,4 @@
+import {projectExpenseRoutes} from './project-expenses.js';
 import {createStore,findStore,hasMetaRoute,publicSignupEnabled,storePrefix} from './stores.js';
 import {aiConfigured,checkAiConnection,queueHistory,replyChannels,startChatWorker} from './chat-ai.js';
 import {socialConfigured,socialWebhook} from './social.js';
@@ -177,6 +178,7 @@ async function handle(req,res,url,route){
   const {rows}=await pool.query(`SELECT id,name,email,conversation_id,registered_at FROM customers ORDER BY id DESC`);
   return json(res,200,{customers:rows});
  }
+ if(route.startsWith('/api/project-expenses/'))return projectExpenseRoutes(req,res,route,{body,invalid,json});
  await businessRoutes(req,res,route,{body,invalid,json});
  if(res.writableEnded)return;
  if(route==='/api/orders'&&req.method==='POST'){
@@ -227,7 +229,7 @@ async function handle(req,res,url,route){
  if(currentStore()&&['/shop/','/shop.html'].includes(route)){
   res.writeHead(302,{Location:storePrefix()+'/shop'+url.search});return res.end();
  }
- const files={'/overview.js':'overview.js','/home':'home.html','/home.js':'home.js','/privacy':'privacy.html','/start-store':'start-store.html','/start-store.js':'start-store.js','/guide.js':'guide.js','/chat':'website-chat.html','/chat/':'website-chat.html','/website-chat.js':'website-chat.js','/i18n.js':'i18n.js','/shop':'shop.html','/shop/':'shop.html','/shop.html':'shop.html','/shop.js':'shop.js','/':'index.html','/app.js':'app.js','/style.css':'style.css','/analytics.js':'analytics.js','/business-model.js':'business-model.js','/business-view.js':'business-view.js','/demo.js':'demo.js','/demo-data.json':'demo-data.json'};if(!files[route])return json(res,404,{error:'Not found'});res.writeHead(200,{'Cache-Control':'no-cache','Content-Type':route.endsWith('.json')?'application/json':route.endsWith('.js')?'text/javascript':route.endsWith('.css')?'text/css':'text/html'});res.end(readFileSync(path.join(root,'public',files[route])));
+ const files={'/project-cost-model.js':'project-cost-model.js','/project-expenses-view.js':'project-expenses-view.js','/overview.js':'overview.js','/home':'home.html','/home.js':'home.js','/privacy':'privacy.html','/start-store':'start-store.html','/start-store.js':'start-store.js','/guide.js':'guide.js','/chat':'website-chat.html','/chat/':'website-chat.html','/website-chat.js':'website-chat.js','/i18n.js':'i18n.js','/shop':'shop.html','/shop/':'shop.html','/shop.html':'shop.html','/shop.js':'shop.js','/':'index.html','/app.js':'app.js','/style.css':'style.css','/analytics.js':'analytics.js','/business-model.js':'business-model.js','/business-view.js':'business-view.js','/demo.js':'demo.js','/demo-data.json':'demo-data.json'};if(!files[route])return json(res,404,{error:'Not found'});res.writeHead(200,{'Cache-Control':'no-cache','Content-Type':route.endsWith('.json')?'application/json':route.endsWith('.js')?'text/javascript':route.endsWith('.css')?'text/css':'text/html'});res.end(readFileSync(path.join(root,'public',files[route])));
 }
 if(process.env.NODE_ENV!=='test')server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Relay CRM listening on port '+(process.env.PORT||3000)));
 

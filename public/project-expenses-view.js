@@ -1,0 +1,328 @@
+import {businessDate} from './business-model.js';
+import {billingModels,usageActions,estimateService,decimal,amount,convert,usageCost} from './project-cost-model.js';
+import {locale,translate} from './i18n.js';
+
+const endpoint='/api/project-expenses/';
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const fmt=(cents,currency)=>new Intl.NumberFormat(locale(),{style:'currency',currency}).format(amount(cents));
+const nextMonth=(month,delta)=>{
+ const date=new Date(month+'-01T00:00:00Z');
+ date.setUTCMonth(date.getUTCMonth()+delta);
+ return date.toISOString().slice(0,7);
+};
+const categories=['Domain registration','Email services','Web hosting','Cloud computing','VPS and dedicated servers','Database','Object storage','Video hosting','CDN','Security','AI and LLM APIs','SMS services','Payment gateways','Analytics','Marketing tools','Monitoring','Development tools','Software subscriptions','Licenses','Other'];
+const providers=['Cloudflare','Namecheap','Resend','Amazon SES','Google Cloud','AWS','Azure','DigitalOcean','Hetzner','Vercel','OpenAI','Anthropic','DeepSeek'];
+const units=['Emails','SMS messages','GB','TB','API requests','Input tokens','Output tokens','CPU hours','GPU hours','Storage hours','Bandwidth','Users','Seats','Transactions','Minutes','Video hours'];
+const list=(id,items)=>`<datalist id="${id}">${items.map(value=>`<option value="${esc(value)}"></option>`).join('')}</datalist>`;
+const options=(items,chosen)=>Object.entries(items).map(([value,label])=>`<option value="${esc(value)}" ${chosen===value?'selected':''}>${esc(label)}</option>`).join('');
+const field=(label,name,value='',attributes='')=>`<label>${label}<input name="${name}" value="${esc(value)}" ${attributes}></label>`;
+const numeric=(label,name,value='0',precision=2)=>field(label,name,value,`type="number" min="0" step="${10**-precision}" inputmode="decimal"`);
+const date=(label,name,value)=>field(label,name,value,'type="date"');
+const currency=(label,name,value)=>field(label,name,value,'pattern="[A-Z]{3}" maxlength="3" dir="ltr" placeholder="EGP" required');
+const box=(title,content)=>`<section class="card project-panel"><h2>${title}</h2>${content}</section>`;
+const submit=(label='Save')=>`<div class="project-form-actions"><button class="primary" type="submit">${label}</button><p class="form-error" role="alert"></p></div>`;
+
+function projectForm(project){
+ return `<form data-project-form class="project-form">
+ ${field('Project name','name',project?.name,'maxlength="120" required')}
+ ${project?`<label>Reporting currency <bdi>${esc(project.currency)}</bdi></label>`:currency('Reporting currency','currency','EGP')}
+ ${numeric('Monthly budget','monthly_budget',project?.monthly_budget)}
+ ${numeric('Annual budget','annual_budget',project?.annual_budget)}
+ ${submit(project?'Save project':'Create project')}</form>`;
+}
+
+function metricRow(metric={}){
+ return `<fieldset class="project-usage-row"><legend>Usage metric</legend>
+ ${field('Measurement unit','unit',metric.unit,'maxlength="70" required list="expense-units"')}
+ ${numeric('Current monthly usage','current',metric.current,4)}
+ ${numeric('Free allowance','free',metric.free,4)}
+ ${numeric('Included allowance','included',metric.included,4)}
+ ${numeric('Daily limit','daily',metric.daily,4)}
+ ${numeric('Monthly limit','monthly',metric.monthly,4)}
+ ${numeric('Annual limit','annual',metric.annual,4)}
+ ${numeric('Maximum supported usage','maximum',metric.maximum,4)}
+ <label>Action after allowance<select name="action">${options(usageActions,metric.action??'unknown')}</select></label>
+ ${numeric('Price per billing increment','price',metric.price,6)}
+ ${numeric('Billing increment','increment',metric.increment??'1',4)}
+ ${numeric('Minimum charge','minimum',metric.minimum)}
+ <button type="button" data-remove-metric>Remove metric</button></fieldset>`;
+}
+
+function serviceEditor(item,currencyCode,month){
+ const c=item?.config??{};
+ return `<form data-service-form class="project-form">
+ ${field('Service name','name',c.name,'required maxlength="120"')}
+ ${field('Provider','provider',c.provider,'required maxlength="120" list="expense-providers"')}
+ ${field('Category','category',c.category,'required maxlength="120" list="expense-categories"')}
+ ${field('Plan name','plan',c.plan,'maxlength="500"')}
+ ${currency('Original currency','currency',c.currency??currencyCode)}
+ <label>Billing frequency<select name="billing">${options(billingModels,c.billing??'monthly')}</select></label>
+ <div class="project-form project-wide" data-billing-custom>
+  ${field('Interval','interval',c.interval??1,'type="number" min="1" max="3650" step="1"')}
+  <label>Interval unit<select name="intervalUnit">${options({months:'Months',days:'Days'},c.intervalUnit??'months')}</select></label>
+ </div>
+ <div class="project-form project-wide" data-billing-base>
+  ${numeric('Subscription price','price',c.price)}
+  ${numeric('Renewal price','renewalPrice',c.renewalPrice)}
+ </div>
+ ${numeric('Registration price','registration',c.registration)}
+ ${numeric('Setup fees','setup',c.setup)}
+ ${numeric('Monthly additional fees','fees',c.fees)}
+ ${numeric('Percentage fees (%)','feePercent',c.feePercent)}
+ ${numeric('Taxes (%)','tax',c.tax)}
+ ${numeric('Discount amount','discount',c.discount)}
+ ${date('Discount expires','discountEnd',c.discountEnd)}
+ ${date('Start date','start',c.start??month+'-01')}
+ ${date('Next payment','nextPayment',c.nextPayment)}
+ ${date('Renewal date','renewal',c.renewal)}
+ ${date('Expiration date','expiration',c.expiration)}
+ <details class="project-wide"><summary>Service details</summary><div class="project-form">
+  ${field('Description','description',c.description,'maxlength="500"')}
+  ${field('Purpose','purpose',c.purpose,'maxlength="500"')}
+  ${field('Service status','status',c.status,'maxlength="500"')}
+  ${field('Provider website','website',c.website,'type="url" maxlength="500"')}
+  ${field('Pricing page','pricingUrl',c.pricingUrl,'type="url" maxlength="500"')}
+  ${field('Provider dashboard','dashboardUrl',c.dashboardUrl,'type="url" maxlength="500"')}
+  ${date('Last payment','lastPayment',c.lastPayment)}
+  ${date('Free trial expires','trialEnd',c.trialEnd)}
+  ${field('Payment method label','method',c.method,'maxlength="500"')}
+  ${field('Notes','notes',c.notes,'maxlength="500"')}
+  <label><input type="checkbox" name="autoRenew" ${c.autoRenew?'checked':''}> Automatic renewal</label>
+ </div></details>
+ <details class="project-wide" data-usage-details ${c.metrics?.length?'open':''}><summary>Usage and limits</summary>
+  <div data-metrics>${(c.metrics??[]).map(metricRow).join('')}</div>
+  <button type="button" data-add-metric>Add usage metric</button>
+ </details>
+ ${submit('Save service')}</form>`;
+}
+
+function rateFor(details,source,month){
+ return source===details.project.currency?'1':details.rates.find(rate=>rate.source===source&&rate.month===month)?.rate??null;
+}
+
+function figures(details,month,services){
+ const totals={estimate:0n,paid:0n,fixed:0n,variable:0n,once:0n,forecast:0n,missing:0,forecastMissing:0};
+ for(const service of services){
+  const current= details.records.find(record=>record.month===month&&record.service_id===service.id);
+  const config=current?.snapshot.config??service.config;
+  const rate=current?.snapshot.rate??rateFor(details,config.currency,month);
+  const estimate=estimateService(config,month,current?.snapshot.usage);
+  const converted=convert(BigInt(current?.snapshot.estimate??estimate.total),rate);
+  if(converted===null)totals.missing++;
+  else totals.estimate+=converted;
+  if(current?.paid&&current.snapshot.converted!=null)totals.paid+=BigInt(current.snapshot.converted);
+  for(const key of ['fixed','variable','once'])totals[key]+=convert(estimate[key],rate)??0n;
+  if(service.archived)continue;
+  for(let offset=0;offset<12;offset++){
+   const period=nextMonth(month,offset);
+   const projected=offset===0?converted:convert(estimateService(service.config,period).total,rateFor(details,service.config.currency,period));
+   if(projected===null)totals.forecastMissing++;
+   else totals.forecast+=projected;
+  }
+ }
+ return totals;
+}
+
+function recordForm(details,item,month){
+ const existing=details.records.find(row=>row.service_id===item.id&&row.month===month);
+ const snap=existing?.snapshot;
+ const config=snap?.config??item.config;
+ const available=details.rates.filter(rate=>rate.source===config.currency&&rate.month<=month);
+ return `<form data-record-form="${item.id}" class="project-form">
+ <p class="project-wide" dir="ltr">${month} · ${esc(config.currency)}</p>
+ ${field('Price for this month','price',config.price,'type="number" min="0" step="0.01"')}
+ ${numeric('Additional charges','extra',snap?.extra)}
+ ${config.metrics.map((m,index)=>field(esc(m.unit),'usage-'+index,snap?.usage?.[index]??m.current,'type="number" min="0" step="0.0001"')).join('')}
+ ${config.currency!==details.project.currency?`<label>Exchange rate month<select name="rateMonth"><option value="">Use selected month</option>
+ ${available.map(rate=>`<option value="${rate.month}" ${rate.month===snap?.rateMonth?'selected':''}>${rate.month} · ${esc(rate.rate)}</option>`).join('')}</select></label>`:''}
+ <label>Payment status<select name="paid">${options({no:'Unpaid',yes:'Paid'},'no')}</select></label>
+ ${field('Actual paid amount','actual','','type="number" min="0" step="0.01"')}
+ ${date('Payment date','paymentDate')}
+ ${field('Notes','notes',snap?.notes,'maxlength="500"')}
+ ${submit('Save monthly record')}</form>`;
+}
+
+function history(details,month){
+ const previous=nextMonth(month,-1);
+ const records=details.records.filter(row=>[month,previous].includes(row.month));
+ const ccy=details.project.currency;
+ return box('Expense history',`<p>Saved amounts keep their original price and exchange rate.</p>
+ <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Month</th><th>Original amount</th><th>Reporting amount</th><th>Exchange rate</th><th>Payment status</th><th>Compared with previous month</th></tr></thead><tbody>
+ ${records.map(row=>{
+  const snap=row.snapshot;
+  const amountInCurrency=snap.actual!=null?decimal(snap.actual):BigInt(snap.estimate??'0');
+  const before=row.month===month&&records.find(other=>other.month===previous&&other.service_id===row.service_id);
+  const difference=before?.snapshot.converted!=null&&snap.converted!=null?BigInt(snap.converted)-BigInt(before.snapshot.converted):null;
+  const beforeAmount=before?.snapshot.actual!=null?decimal(before.snapshot.actual):
+    before?.snapshot.estimate!=null?BigInt(before.snapshot.estimate):null;
+  const sameCurrency=beforeAmount!==null&&before.snapshot.config.currency===snap.config.currency&&snap.estimate!=null;
+  const change=difference===null||BigInt(before.snapshot.converted)===0n?'':new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:1})
+    .format(Number(difference)/Number(before.snapshot.converted));
+  return `<tr><td data-user-content>${esc(snap.config.name)}</td><td>${row.month}</td><td>${snap.estimate!=null||row.paid?fmt(amountInCurrency,snap.config.currency):'—'}</td>
+  <td>${snap.converted!=null?fmt(BigInt(snap.converted),ccy):'—'}</td><td><bdi>${esc(snap.rate??'—')}</bdi></td>
+  <td>${row.paid?'Paid':'Unpaid'}</td><td>${difference===null?'—':fmt(difference,ccy)} ${change?`<bdi>(${change})</bdi>`:''}
+  ${sameCurrency&&snap.config.currency!==ccy?`<small>${fmt(amountInCurrency-beforeAmount,snap.config.currency)}</small>`:''}</td></tr>`;
+ }).join('')||'<tr><td colspan="7">No saved monthly records.</td></tr>'}</tbody></table></div>`);
+}
+
+export async function openProjectExpenses(root,api){
+ let projectId,details,projects=[],selectedMonth=businessDate().slice(0,7);
+ let serviceDraft=null,dialog=null;
+ const request=(path,method,data)=>api(endpoint+path,{method,body:JSON.stringify(data)});
+ const update=async()=>{
+  if(!root.isConnected)return;
+  details=projectId?await api(endpoint+projectId):null;
+  if(root.isConnected)render();
+ };
+ function render(){
+  const project=details?.project;
+  const month=selectedMonth;
+  const services=details?.services.filter(item=>!item.archived||details.records.some(row=>row.service_id===item.id&&row.month===month))??[];
+  const totals=project?figures(details,month,services):null;
+  const displays=(value,missing)=>fmt(value,project.currency)+(missing?' *':'');
+  root.innerHTML=`<div class="heading"><h1>Project Expenses &amp; Subscriptions</h1></div>
+  <div class="project-selector"><label>Project <select data-project-select>${options(Object.fromEntries(projects.map(item=>[item.id,item.name])),String(projectId??''))}</select></label>
+   <label>Month <input type="month" data-project-month value="${month}"></label>
+   <button data-project-new type="button" class="primary">New project</button></div>
+  ${!project?box('Create your first project',projectForm()):`
+   <div class="metrics project-summary">${[
+    ['Estimated monthly expenses',displays(totals.estimate,totals.missing)],['12-month forecast',displays(totals.forecast,totals.forecastMissing)],
+    ['Actual paid expenses',displays(totals.paid)],['Fixed charges',displays(totals.fixed,totals.missing)],
+    ['Variable charges',displays(totals.variable,totals.missing)],['One-time charges',displays(totals.once,totals.missing)],
+    ['Monthly budget',fmt(decimal(project.monthly_budget),project.currency)],['Remaining monthly budget',fmt(decimal(project.monthly_budget)-totals.paid,project.currency)],
+    ['Annual budget',fmt(decimal(project.annual_budget),project.currency)],['Active services',details.services.filter(item=>!item.archived).length]
+   ].map(([label,value])=>`<article class="metric"><div>${label}</div><strong><bdi>${value}</bdi></strong></article>`).join('')}</div>
+   <p class="project-estimate-note">Recurring prices are spread across their billing period. Actual payments appear separately.</p>
+   ${totals.missing||totals.forecastMissing?'<p class="notice">* Partial total. Add the missing monthly exchange rates to include all expenses.</p>':''}
+   ${box('External services',`<div class="project-toolbar"><button type="button" class="primary" data-service-new>Add service</button>
+    <button type="button" data-copy-month>Copy previous month</button><p data-project-status role="status"></p></div>
+    <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Provider</th><th>Plan name</th><th>Billing frequency</th><th>Original price</th><th>Monthly estimate</th><th>12-month forecast</th><th>Next payment</th><th>Actions</th></tr></thead><tbody>
+    ${details.services.map(item=>{
+     const record=details.records.find(row=>row.service_id===item.id&&row.month===month);
+     const c=record?.snapshot.config??item.config;
+     const estimate=estimateService(c,month,record?.snapshot.usage);
+     const annual=Array.from({length:12},(_,offset)=>estimateService(c,nextMonth(month,offset)).total).reduce((a,b)=>a+b,0n);
+     const next=c.nextPayment||c.renewal||c.trialEnd||c.expiration;
+     return `<tr><td><b data-user-content>${esc(c.name)}</b><small data-user-content>${esc(c.category)}</small></td>
+      <td data-user-content>${esc(c.provider)}</td><td data-user-content>${esc(c.plan||'—')}</td><td>${billingModels[c.billing]}</td>
+      <td>${fmt(decimal(c.price),c.currency)}</td><td>${fmt(BigInt(record?.snapshot.estimate??estimate.total),c.currency)}
+      ${c.metrics.map((m,i)=>{
+       const current=record?.snapshot.usage?.[i]??m.current;
+       const result=usageCost(m,current);
+       return `<small><bdi data-user-content>${esc(m.unit)}</bdi> <bdi>${esc(current)}${Number(m.monthly)?' / '+esc(m.monthly):''}</bdi>
+        ${Number(m.monthly)&&Number(current)>Number(m.monthly)?'<span>Above monthly limit</span>':''} · ${fmt(result.charge,c.currency)}</small>
+        <small><span>Remaining allowance</span> <bdi>${(Number(result.remaining)/10000).toLocaleString(locale())}</bdi></small>`;
+      }).join('')}</td><td>${fmt(annual,c.currency)}</td><td><bdi>${esc(next||'—')}</bdi></td>
+      <td><div class="project-toolbar">${item.archived?'<span>Archived</span>':`
+       <button data-service-edit="${item.id}">Edit</button><button data-service-duplicate="${item.id}">Duplicate</button>
+       ${record?.paid?'<span>Paid</span>':`<button data-record-edit="${item.id}">Monthly record</button>`}
+       <button data-archive-service="${item.id}">Archive</button>`}
+       ${c.website?`<a class="site-button" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Provider website</a>`:''}
+      </div></td></tr>`;
+    }).join('')||'<tr><td colspan="9">Add your first service.</td></tr>'}</tbody></table></div>`)}
+   ${history(details,month)}
+   ${box('Monthly exchange rates',`<form data-rate-form class="project-form">
+    ${currency('Source currency','source','USD')}${field('Month','month',month,'type="month" required')}
+    ${numeric('Exchange rate','rate','',8)}${field('Notes','notes','','maxlength="500"')}
+    <small class="project-wide">Enter how much one unit of the source currency costs in your reporting currency.</small>
+    ${submit('Save exchange rate')}</form>
+    <div class="table-wrap"><table><thead><tr><th>Month</th><th>Source currency</th><th>Reporting currency</th><th>Exchange rate</th><th>Notes</th><th></th></tr></thead><tbody>
+    ${details.rates.map((rate,index)=>`<tr><td>${rate.month}</td><td>${rate.source}</td><td>${rate.target}</td><td>${esc(rate.rate)}</td><td data-user-content>${esc(rate.notes)}</td><td><button data-rate-edit="${index}">Edit</button></td></tr>`).join('')}</tbody></table></div>`)}
+   <details class="card project-panel"><summary>Edit project</summary>${projectForm(project)}</details>`}
+  <dialog class="entry-dialog" data-expense-dialog></dialog>
+  ${list('expense-providers',providers)}${list('expense-categories',categories)}${list('expense-units',units)}`;
+  dialog=root.querySelector('[data-expense-dialog]');
+  root.querySelector('[data-project-select]').onchange=event=>{projectId=Number(event.target.value);void guarded(update);};
+  root.querySelector('[data-project-month]').onchange=event=>{
+   if(event.target.value){selectedMonth=event.target.value;render();}
+  };
+ }
+ async function guarded(work,where=root){
+  try{await work();}catch(error){
+   const target=where.querySelector('.form-error')??root.querySelector('[data-project-status]');
+   if(target)target.textContent=translate(error.message);
+   else if(root.isConnected)root.textContent=translate(error.message);
+  }
+ }
+ function showDialog(title,content){
+  dialog.innerHTML=`<div class="project-dialog"><div class="dialog-heading"><h2>${title}</h2><button type="button" data-close-expense aria-label="Close">×</button></div>${content}</div>`;
+  dialog.showModal();
+ }
+ function syncBilling(){
+  const form=dialog.querySelector('[data-service-form]');
+  const billing=form.elements.billing.value;
+  const custom=form.querySelector('[data-billing-custom]');
+  const base=form.querySelector('[data-billing-base]');
+  custom.hidden=billing!=='custom';
+  base.hidden=['free','paygo','usage'].includes(billing);
+  if(billing==='once')base.querySelector('[name=renewalPrice]').closest('label').hidden=true;
+  else base.querySelector('[name=renewalPrice]').closest('label').hidden=false;
+ }
+ root.onchange=event=>{if(event.target.matches('[data-service-form] [name=billing]'))syncBilling();};
+ root.onclick=event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  const matched=details?.services.find(item=>item.id===Number(button.dataset.serviceEdit??button.dataset.serviceDuplicate??button.dataset.recordEdit??button.dataset.archiveService));
+  if(button.matches('[data-project-new]'))showDialog('New project',projectForm());
+  if(button.matches('[data-close-expense]'))dialog.close();
+  if(button.matches('[data-service-new],[data-service-edit],[data-service-duplicate]')){
+   serviceDraft=button.hasAttribute('data-service-edit')?matched.id:null;
+   showDialog(serviceDraft?'Edit service':'Add service',serviceEditor(matched,details.project.currency,selectedMonth));
+   syncBilling();
+  }
+  if(button.matches('[data-add-metric]')){
+   const metrics=dialog.querySelector('[data-metrics]');
+   if(metrics.children.length<12)metrics.insertAdjacentHTML('beforeend',metricRow());
+  }
+  if(button.matches('[data-remove-metric]'))button.closest('fieldset').remove();
+  if(button.matches('[data-record-edit]'))showDialog('Monthly record',recordForm(details,matched,selectedMonth));
+  if(button.matches('[data-archive-service]'))void guarded(async()=>{
+   await request(projectId+'/services/'+matched.id,'PUT',{archived:true});await update();
+  });
+  if(button.matches('[data-copy-month]'))void guarded(async()=>{
+   const result=await request(projectId+'/copy','POST',{month:selectedMonth});
+   await update();
+   root.querySelector('[data-project-status]').textContent=result.copied+' '+translate('records copied');
+  });
+  if(button.matches('[data-rate-edit]')){
+   const rate=details.rates[Number(button.dataset.rateEdit)];
+   const form=root.querySelector('[data-rate-form]');
+   for(const key of ['source','month','rate','notes'])form.elements[key].value=rate[key];
+   form.elements.rate.focus();
+  }
+ };
+ root.onsubmit=event=>{
+  event.preventDefault();
+  const form=event.target;
+  const button=form.querySelector('button[type=submit]');
+  button.disabled=true;
+  void guarded(async()=>{
+   try{
+    const data=Object.fromEntries(new FormData(form));
+    if(form.matches('[data-project-form]')){
+     if(form.closest('dialog')||!projectId){
+      const created=await request('projects','POST',data);
+      projectId=created.id;
+     }else await request(projectId,'PUT',data);
+     ({projects}=await api(endpoint+'projects'));
+    }else if(form.matches('[data-service-form]')){
+     data.autoRenew=form.elements.autoRenew.checked;
+     data.metrics=[...form.querySelectorAll('[data-metrics] fieldset')].map(row=>Object.fromEntries(
+      [...row.querySelectorAll('input,select')].map(input=>[input.name,input.value])));
+     if(form.querySelector('[data-billing-base]').hidden){data.price='0';data.renewalPrice='0';}
+     await request(projectId+'/services'+(serviceDraft?'/'+serviceDraft:''),serviceDraft?'PUT':'POST',data);
+    }else if(form.matches('[data-rate-form]'))await request(projectId+'/rates','PUT',data);
+    else if(form.matches('[data-record-form]')){
+     data.month=selectedMonth;data.paid=data.paid==='yes';
+     data.usage=Object.fromEntries(Object.entries(data).filter(([key])=>key.startsWith('usage-')).map(([key,value])=>[key.slice(6),value]));
+     await request(projectId+'/records/'+form.dataset.recordForm,'PUT',data);
+    }
+    if(dialog.open)dialog.close();
+    await update();
+   }finally{button.disabled=false;}
+  },form);
+ };
+ ({projects}=await api(endpoint+'projects'));
+ projectId=projects[0]?.id;
+ await update();
+}

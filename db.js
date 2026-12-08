@@ -1,3 +1,4 @@
+import {initializeProjectExpenses} from './project-expense-schema.js';
 import pg from 'pg';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {readFileSync} from 'node:fs';
@@ -167,6 +168,7 @@ export async function initializeSchema(c,seed){
   product_id INTEGER NOT NULL REFERENCES products(id),period TEXT NOT NULL,
   units INTEGER NOT NULL CHECK(units>0),PRIMARY KEY(product_id,period)
  );`);
+ await initializeProjectExpenses(c);
  if(seed){
  const d=JSON.parse(readFileSync(new URL('./public/demo-data.json',import.meta.url),'utf8'));
  for(const x of d.overview.conversations)await c.query('INSERT INTO conversations VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING',[x.id,x.name,x.initials,x.channel,x.product,x.status,x.intent,x.color]);

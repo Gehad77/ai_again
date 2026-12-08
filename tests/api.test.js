@@ -633,3 +633,49 @@ test('AI diagnostics require an owner and report the Responses API status',async
   }
  }
 });
+
+test('project expenses keep paid exchange rates and isolate services across stores',async()=>{
+ const previous=process.env.STOREFRONT_SIGNUP_ENABLED;
+ process.env.STOREFRONT_SIGNUP_ENABLED='1';
+ try{
+  const credentials={email:'project-cost@example.com',password:'project-cost-password'};
+  const send=(path,method='GET',data,cookie)=>rawFetch(base+path,{
+   method,headers:cookie?{cookie}:{},...(data===undefined?{}:{body:JSON.stringify(data)})
+  });
+  const projectPath='/api/project-expenses/';
+  const create=async slug=>{
+   assert.equal((await send('/api/stores','POST',{name:slug,slug,...credentials})).status,201);
+   const prefix='/w/'+slug;
+   const login=await send(prefix+'/api/auth/signin','POST',credentials);
+   return {prefix,cookie:login.headers.get('set-cookie').split(';')[0]};
+  };
+  const a=await create('project-cost-a');
+  const b=await create('project-cost-b');
+  const own=(path,method,data)=>send(a.prefix+projectPath+path,method,data,a.cookie);
+  assert.equal((await send(a.prefix+projectPath+'projects')).status,401);
+  const project=await (await own('projects','POST',{name:'Website',currency:'EGP'})).json();
+  assert.equal((await send(b.prefix+projectPath+project.id,'GET',undefined,b.cookie)).status,404);
+  const config={name:'Mail',provider:'Own provider',category:'Custom email',billing:'monthly',currency:'USD',price:'10',
+   metrics:[{unit:'Emails',action:'charge',current:'150',free:'100',increment:'10',price:'0.23'}]};
+  const item=await (await own(project.id+'/services','POST',config)).json();
+  const record=project.id+'/records/'+item.id;
+  const may={month:'2026-05',paid:true,actual:'11.15',paymentDate:'2026-05-12'};
+  assert.equal((await own(record,'PUT',may)).status,400);
+  const rate={month:may.month,source:'USD',rate:'50'};
+  assert.equal((await own(project.id+'/rates','PUT',rate)).status,200);
+  assert.equal((await own(record,'PUT',may)).status,200);
+  assert.equal((await own(project.id+'/rates','PUT',{...rate,rate:'54'})).status,200);
+  assert.equal((await own(project.id+'/services/'+item.id,'PUT',{...config,price:'25'})).status,200);
+  assert.equal((await own(record,'PUT',may)).status,409);
+  assert.equal((await own(project.id+'/copy','POST',{month:'2026-06'})).status,200);
+  const report=await (await own(String(project.id))).json();
+  assert.deepEqual(report.records.map(row=>[row.month,row.paid,row.snapshot.config.price,row.snapshot.rate,row.snapshot.converted]),[
+   ['2026-06',false,'10',undefined,undefined],
+   ['2026-05',true,'10','50','55750']
+  ]);
+  assert.equal(report.records[1].snapshot.estimate,'1115');
+ }finally{
+  if(previous===undefined)delete process.env.STOREFRONT_SIGNUP_ENABLED;
+  else process.env.STOREFRONT_SIGNUP_ENABLED=previous;
+ }
+});
