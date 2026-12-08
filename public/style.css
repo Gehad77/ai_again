@@ -527,3 +527,37 @@ button:disabled { cursor:default; }
 .project-summary .metric strong { font-size:clamp(1.1rem,2.2vw,1.5rem); overflow-wrap:anywhere; }
 .project-dialog { padding:16px; }
 .project-form .form-error:empty,[data-project-status]:empty { display:none; }
+
+.workspace-section-nav {
+ display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+ padding:10px clamp(14px,3vw,32px); background:#fff; border-block-end:1px solid var(--border);
+}
+.workspace-section-nav :is(a,button) { min-height:37px; border-color:transparent; color:var(--muted); padding-inline:10px; }
+.workspace-section-nav :is(a.active,button[aria-pressed="true"]) {
+ background:var(--soft); color:var(--green); border-color:var(--border);
+}
+#workspace-nav { display:grid; align-content:start; gap:4px; }
+#workspace-nav .nav-item > span:nth-child(2) { width:auto; text-align:start; }
+#workspace-nav .nav-item .nav-count { margin-inline-start:auto; }
+.project-tabs { padding:4px 0; background:transparent; }
+.project-breakdown { margin:12px 0; }
+.project-breakdown > summary { cursor:pointer; color:var(--green); font-weight:700; }
+.project-breakdown .metrics { margin-block:10px; }
+.project-notice { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.project-panel .project-toolbar label { display:grid; gap:4px; }
+.project-panel input[type="search"] { min-height:40px; border:1px solid var(--border); border-radius:8px; padding-inline:10px; }
+.project-services-table button[data-service-details] { text-align:start; background:none; border:0; color:var(--green); padding:0; }
+.project-services-table td { white-space:normal; }
+.project-detail-actions { margin-block-start:16px; }
+.project-dialog details { margin-block:10px; }
+.entry-summary { display:grid; gap:8px; }
+.entry-summary > div { display:flex; justify-content:space-between; gap:8px; padding-block:6px; border-block-end:1px solid var(--border); }
+.entry-summary dd { margin:0; text-align:end; }
+@media(max-width:900px){
+ #workspace-nav { grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+ .workspace-section-nav { padding-inline:12px; }
+}
+@media(max-width:600px){
+ .project-services-table th:nth-child(3),.project-services-table td:nth-child(3) { display:none; }
+ .project-services-table td { min-width:0; overflow-wrap:anywhere; }
+}

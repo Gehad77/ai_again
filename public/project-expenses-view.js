@@ -98,6 +98,7 @@ function serviceEditor(item,currencyCode,month){
   ${numeric('Subscription price','price',c.price)}
   ${numeric('Renewal price','renewalPrice',c.renewalPrice)}
  </div>
+ <details class="project-wide" data-billing-fees><summary>Fees, taxes and discounts</summary><div class="project-form">
  ${numeric('Registration price','registration',c.registration)}
  ${numeric('Setup fees','setup',c.setup)}
  ${numeric('Monthly additional fees','fees',c.fees)}
@@ -105,6 +106,7 @@ function serviceEditor(item,currencyCode,month){
  ${numeric('Taxes (%)','tax',c.tax)}
  ${numeric('Discount amount','discount',c.discount)}
  ${date('Discount expires','discountEnd',c.discountEnd)}
+ </div></details>
  ${date('Start date','start',c.start??month+'-01')}
  ${date('Next payment','nextPayment',c.nextPayment)}
  ${date('Renewal date','renewal',c.renewal)}
@@ -201,6 +203,14 @@ function correctionForm(row){
   ${submit('Save correction')}</form>`;
 }
 
+function reportingAmount(details,row){
+ const snap=row.snapshot;
+ if(row.paid)return snap.converted==null?null:BigInt(snap.converted);
+ if(snap.estimate==null)return null;
+ const rate=rateFor(details,snap.config.currency,snap.rateMonth??row.month);
+ return convert(BigInt(snap.estimate),rate);
+}
+
 function history(details,month){
  const previous=nextMonth(month,-1);
  const records=details.records.filter(row=>[month,previous].includes(row.month));
@@ -220,15 +230,17 @@ function history(details,month){
   const snap=row.snapshot;
   const amountInCurrency=snap.actual!=null?decimal(snap.actual):BigInt(snap.estimate??'0');
   const before=row.month===month&&records.find(other=>other.month===previous&&other.service_id===row.service_id);
-  const difference=before?.snapshot.converted!=null&&snap.converted!=null?BigInt(snap.converted)-BigInt(before.snapshot.converted):null;
+  const converted=reportingAmount(details,row);
+  const previousConverted=before?reportingAmount(details,before):null;
+  const difference=previousConverted!==null&&converted!==null?converted-previousConverted:null;
   const beforeAmount=before?.snapshot.actual!=null?decimal(before.snapshot.actual):
     before?.snapshot.estimate!=null?BigInt(before.snapshot.estimate):null;
   const originalCurrency=snap.paymentCurrency??snap.config.currency;
   const sameCurrency=beforeAmount!==null&&(before.snapshot.paymentCurrency??before.snapshot.config.currency)===originalCurrency&&snap.estimate!=null;
-  const change=difference===null||BigInt(before.snapshot.converted)===0n?'':new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:1})
-    .format(Number(difference)/Number(before.snapshot.converted));
+  const change=difference===null||previousConverted===0n?'':new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:1})
+    .format(Number(difference)/Number(previousConverted));
   return `<tr><td data-user-content>${esc(snap.config.name)}</td><td>${row.month}</td><td>${snap.estimate!=null||row.paid?fmt(amountInCurrency,originalCurrency):'—'}</td>
-  <td>${snap.converted!=null?fmt(BigInt(snap.converted),ccy):'—'}</td><td><bdi>${esc(snap.rate??'—')}</bdi></td>
+  <td>${converted!==null?fmt(converted,ccy):'—'}</td><td><bdi>${esc((row.paid?snap.rate:rateFor(details,snap.config.currency,snap.rateMonth??row.month))??'—')}</bdi></td>
   <td>${row.paid?'Paid':'Unpaid'}</td><td>${difference===null?'—':fmt(difference,ccy)} ${change?`<bdi>(${change})</bdi>`:''}
   ${sameCurrency&&originalCurrency!==ccy?`<small>${fmt(amountInCurrency-beforeAmount,originalCurrency)}</small>`:''}</td>
   <td>${row.paid?`<button type="button" data-correct-payment="${row.service_id}" data-record-month="${row.month}">Correct payment</button>
@@ -236,107 +248,157 @@ function history(details,month){
  }).join('')||'<tr><td colspan="8">No saved monthly records.</td></tr>'}</tbody></table></div>`);
 }
 
-export async function openProjectExpenses(root,api){
- let projectId,details,projects=[],selectedMonth=businessDate().slice(0,7);
+export async function openProjectExpenses(root,api,context={},notify=()=>{}){
+ let projectId=context.projectId,details,projects=[],selectedMonth=context.month??businessDate().slice(0,7);
+ let activeTab=context.tab??'services',query='',displayCount=20,detailsId=null;
  let serviceDraft=null,dialog=null,useSelectedRate=false;
  const request=(path,method,data)=>api(endpoint+path,{method,body:JSON.stringify(data)});
  const update=async()=>{
   if(!root.isConnected)return;
-  details=projectId?await api(endpoint+projectId):null;
-  if(root.isConnected)render();
+  const requestedProject=projectId;
+  const next=requestedProject?await api(endpoint+requestedProject):null;
+  if(root.isConnected&&projectId===requestedProject){details=next;render();}
  };
  function render(){
+  Object.assign(context,{projectId,month:selectedMonth,tab:activeTab});
   const project=details?.project;
   const month=selectedMonth;
   const services=details?.services.filter(item=>!item.archived||details.records.some(row=>row.service_id===item.id&&row.month===month))??[];
   const totals=project?figures(details,month,services,useSelectedRate):null;
-  const displays=(value,missing=0,count=1)=>missing&&!count?'Exchange rate required':fmt(value,project.currency)+(missing?' *':'');
+  const displays=(value,missing=0,count=1)=>!project?'—':missing&&!count?'Exchange rate required':fmt(value,project.currency)+(missing?' *':'');
   const originals=map=>map?[...map].filter(([code])=>code!==project.currency)
    .map(([code,value])=>`<small><bdi>${fmt(value,code)}</bdi></small>`).join(''):'';
   const monthlyBudget=project?decimal(project.monthly_budget):0n;
   const annualBudget=project?decimal(project.annual_budget):0n;
 
+  const summaryCard=([label,value,map])=>`<article class="metric"><div>${label}</div><strong><bdi>${value}</bdi></strong>${originals(map)}</article>`;
+  const breakdown=[
+   ['Fixed charges',displays(totals?.fixed,totals?.missing,totals?.estimatedCount)],
+   ['Variable charges',displays(totals?.variable,totals?.missing,totals?.estimatedCount)],
+   ['One-time charges',displays(totals?.once,totals?.missing,totals?.estimatedCount)],
+   ['Monthly budget',monthlyBudget?fmt(monthlyBudget,project.currency):'Budget not set'],
+   ['Annual budget',annualBudget?fmt(annualBudget,project.currency):'Budget not set']
+  ];
   root.innerHTML=`<div class="heading"><h1>Project Expenses &amp; Subscriptions</h1></div>
   <div class="project-selector"><label>Project <select data-project-select>${options(Object.fromEntries(projects.map(item=>[item.id,item.name])),String(projectId??''))}</select></label>
    <label>Month <input type="month" data-project-month value="${month}"></label>
-   <button data-project-new type="button" class="primary">New project</button></div>
+   ${project?'<button data-project-new type="button">New project</button>':''}</div>
   ${!project?box('Create your first project',projectForm()):`
    <div class="metrics project-summary">${[
     ['Estimated monthly expenses',displays(totals.estimate,totals.missing,totals.estimatedCount),totals.estimatedByCurrency],
     ['12-month forecast',displays(totals.forecast,totals.forecastMissing,totals.forecastCount),totals.forecastByCurrency],
     ['Actual paid expenses',displays(totals.paid),totals.paidByCurrency],
-    ['Fixed charges',displays(totals.fixed,totals.missing,totals.estimatedCount)],
-    ['Variable charges',displays(totals.variable,totals.missing,totals.estimatedCount)],
-    ['One-time charges',displays(totals.once,totals.missing,totals.estimatedCount)],
-    ['Monthly budget',monthlyBudget?fmt(monthlyBudget,project.currency):'Budget not set'],
-    ['Remaining monthly budget',monthlyBudget?fmt(monthlyBudget-totals.paid,project.currency):'—'],
-    ['Annual budget',annualBudget?fmt(annualBudget,project.currency):'Budget not set'],
-    ['Active services',details.services.filter(item=>!item.archived).length]
-   ].map(([label,value,map])=>`<article class="metric"><div>${label}</div><strong><bdi>${value}</bdi></strong>${originals(map)}</article>`).join('')}</div>
-   <p class="project-estimate-note">Recurring prices are spread across their billing period. Actual payments appear separately.</p>
-   <label><input type="checkbox" data-forecast-rate ${useSelectedRate?'checked':''}> Use the selected month’s rate for missing forecast months</label>
-   ${totals.missing||totals.forecastMissing?'<p class="notice">Reporting totals can be incomplete when an exchange rate is missing. Original amounts remain visible.</p>':''}
-   ${box('External services',`<div class="project-toolbar"><button type="button" class="primary" data-service-new>Add service</button>
-    <button type="button" data-copy-month>Copy previous month</button><p data-project-status role="status"></p></div>
-    <div class="table-wrap"><table><thead><tr><th>Service name</th><th>Provider</th><th>Plan name</th><th>Billing frequency</th><th>Current subscription price</th><th>Current monthly estimate</th><th>12-month forecast</th><th>Next payment</th><th>Actions</th></tr></thead><tbody>
-    ${details.services.map(item=>{
-     const record=details.records.find(row=>row.service_id===item.id&&row.month===month);
-     const c=item.config;
-     const estimate=estimateService(c,month);
-     const currentEquivalent=convert(estimate.total,rateFor(details,c.currency,month));
-     const paid=record?.paid?record.snapshot:null;
-     const annual=Array.from({length:12},(_,offset)=>estimateService(c,nextMonth(month,offset)).total).reduce((a,b)=>a+b,0n);
-     const next=c.nextPayment||c.renewal||c.trialEnd||c.expiration;
-     return `<tr><td><b data-user-content>${esc(c.name)}</b><small data-user-content>${esc(c.category)}</small></td>
-      <td data-user-content>${esc(c.provider)}</td><td data-user-content>${esc(c.plan||'—')}</td><td>${billingModels[c.billing]}</td>
-      <td><bdi>${fmt(decimal(c.price),c.currency)}</bdi></td><td><bdi>${fmt(estimate.total,c.currency)}</bdi>
-      ${c.currency===project.currency?'':currentEquivalent===null?'<small>Exchange rate required</small>':
-       `<small><bdi>${fmt(currentEquivalent,project.currency)}</bdi></small>`}
-      ${c.metrics.map(m=>{
-       const current=m.current;
-       const result=usageCost(m,current);
-       return `<small><bdi data-user-content>${esc(m.unit)}</bdi> <bdi>${esc(current)}${Number(m.monthly)?' / '+esc(m.monthly):''}</bdi>
-        ${Number(m.monthly)&&Number(current)>Number(m.monthly)?'<span>Above monthly limit</span>':''} · ${fmt(result.charge,c.currency)}</small>
-        <small><span>Remaining allowance</span> <bdi>${(Number(result.remaining)/10000).toLocaleString(locale())}</bdi></small>`;
-      }).join('')}</td><td>${fmt(annual,c.currency)}</td><td><bdi>${esc(next||'—')}</bdi></td>
-      <td><div class="project-toolbar">${item.archived?'<span>Archived</span>':`
-       <button data-service-edit="${item.id}">Edit</button><button data-service-duplicate="${item.id}">Duplicate</button>
-       ${paid?`<div><span>Paid</span> <bdi>${fmt(decimal(paid.actual),paid.paymentCurrency??paid.config.currency)}</bdi>
-        ${paid.converted!=null&&(paid.paymentCurrency??paid.config.currency)!==project.currency?
-         `<small><bdi>${fmt(BigInt(paid.converted),project.currency)}</bdi></small>`:''}</div>`:`<button data-record-edit="${item.id}">Monthly record</button>`}
-       <button data-archive-service="${item.id}">Archive</button>`}
-       ${c.website?`<a class="site-button" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Provider website</a>`:''}
-      </div></td></tr>`;
-    }).join('')||'<tr><td colspan="9">Add your first service.</td></tr>'}</tbody></table></div>`)}
-   ${history(details,month)}
-   ${box('Monthly exchange rates',`<form data-rate-form class="project-form">
+    ['Remaining monthly budget',monthlyBudget?fmt(monthlyBudget-totals.paid,project.currency):'Budget not set']
+   ].map(summaryCard).join('')}</div>
+   <details class="project-breakdown"><summary>Cost and budget breakdown</summary>
+    <div class="metrics project-summary">${breakdown.map(summaryCard).join('')}</div>
+    <p>Recurring prices are spread across their billing period. Actual payments appear separately.</p>
+    <label><input type="checkbox" data-forecast-rate ${useSelectedRate?'checked':''}> Use the selected month’s rate for missing forecast months</label>
+   </details>
+   ${totals.missing||totals.forecastMissing?`<div class="notice project-notice"><span>Reporting totals can be incomplete when an exchange rate is missing. Original amounts remain visible.</span>
+    <button type="button" data-project-tab="rates">Manage exchange rates</button></div>`:''}
+   <nav class="workspace-section-nav project-tabs" aria-label="Project expense sections">${Object.entries({
+    services:'External services',history:'Expense history',rates:'Monthly exchange rates'
+   }).map(([key,label])=>`<button type="button" data-project-tab="${key}" aria-pressed="${activeTab===key}">${label}</button>`).join('')}</nav>
+   <p data-project-status role="status"></p>
+   ${activeTab==='services'?box('External services',`<div class="project-toolbar">
+    <label>Search services<input type="search" data-service-search value="${esc(query)}"></label>
+    <button type="button" class="primary" data-service-new>Add service</button></div>
+    <div class="table-wrap"><table class="project-services-table">
+    <thead><tr><th>Service name</th><th>Current subscription price</th><th>Next payment</th><th>Payment status</th></tr></thead>
+    <tbody data-service-results></tbody></table></div>
+    <button type="button" data-more-services hidden>Show more services</button>`):''}
+   ${activeTab==='history'?`<div class="project-toolbar"><button type="button" data-copy-month>Copy previous month</button></div>${history(details,month)}`:''}
+   ${activeTab==='rates'?box('Monthly exchange rates',`<form data-rate-form class="project-form">
     ${currency('Source currency','source','USD')}${field('Month','month',month,'type="month" required')}
     ${numeric('Exchange rate','rate','',8)}${field('Notes','notes','','maxlength="500"')}
     <small class="project-wide">Enter how much one unit of the source currency costs in your reporting currency.</small>
     ${submit('Save exchange rate')}</form>
     <div class="table-wrap"><table><thead><tr><th>Month</th><th>Source currency</th><th>Reporting currency</th><th>Exchange rate</th><th>Notes</th><th></th></tr></thead><tbody>
-    ${details.rates.map((rate,index)=>`<tr><td>${rate.month}</td><td>${rate.source}</td><td>${rate.target}</td><td>${esc(rate.rate)}</td><td data-user-content>${esc(rate.notes)}</td><td><button data-rate-edit="${index}">Edit</button></td></tr>`).join('')}</tbody></table></div>`)}
+    ${details.rates.map((rate,index)=>`<tr><td>${rate.month}</td><td>${rate.source}</td><td>${rate.target}</td><td>${esc(rate.rate)}</td><td data-user-content>${esc(rate.notes)}</td><td><button data-rate-edit="${index}">Edit</button></td></tr>`).join('')}</tbody></table></div>`):''}
    <details class="card project-panel"><summary>Edit project</summary>${projectForm(project)}</details>`}
   <dialog class="entry-dialog" data-expense-dialog></dialog>
   ${list('expense-providers',providers)}${list('expense-categories',categories)}${list('expense-units',units)}`;
   dialog=root.querySelector('[data-expense-dialog]');
+  dialog.oncancel=()=>{detailsId=null;};
+  if(activeTab==='services'&&details){
+   renderServiceRows();
+   root.querySelector('[data-service-search]').oninput=event=>{query=event.target.value;displayCount=20;renderServiceRows();};
+  }
   const forecastToggle=root.querySelector('[data-forecast-rate]');
-  if(forecastToggle)forecastToggle.onchange=()=>{useSelectedRate=forecastToggle.checked;render();root.querySelector('[data-forecast-rate]').focus();};
-  root.querySelector('[data-project-select]').onchange=event=>{projectId=Number(event.target.value);void guarded(update);};
+  if(forecastToggle)forecastToggle.onchange=()=>{
+   useSelectedRate=forecastToggle.checked;render();
+   const next=root.querySelector('[data-forecast-rate]');
+   next.closest('details').open=true;
+   next.focus();
+  };
+  root.querySelector('[data-project-select]').onchange=event=>{projectId=Number(event.target.value);query='';displayCount=20;void guarded(update);};
   root.querySelector('[data-project-month]').onchange=event=>{
    if(event.target.value){selectedMonth=event.target.value;render();}
   };
  }
+ function renderServiceRows(){
+  const rows=root.querySelector('[data-service-results]');
+  const search=query.trim().toLocaleLowerCase();
+  const shown=details.services.filter(({config})=>[config.name,config.category,config.provider].some(value=>value.toLocaleLowerCase().includes(search)));
+  rows.innerHTML=shown.slice(0,displayCount).map(({id,config:c,archived})=>{
+   const record=details.records.find(row=>row.service_id===id&&row.month===selectedMonth);
+   const next=c.nextPayment||c.renewal||c.trialEnd||c.expiration;
+   return `<tr>
+    <td><button type="button" data-service-details="${id}" data-user-content>${esc(c.name)}</button>
+      <small data-user-content>${esc(c.provider)} · ${esc(c.category)}</small></td>
+    <td><bdi>${fmt(decimal(c.price),c.currency)}</bdi><small>${billingModels[c.billing]}</small></td>
+    <td><bdi>${esc(next||'—')}</bdi></td><td>${archived?'Archived':record?.paid?'Paid':'Unpaid'}</td></tr>`;
+  }).join('')||`<tr><td colspan="4">${details.services.length?'No matching services.':'Add your first service.'}</td></tr>`;
+  root.querySelector('[data-more-services]').hidden=shown.length<=displayCount;
+ }
+ function serviceDetails(item){
+  const {id,config:c,archived}=item;
+  const month=selectedMonth;
+  const estimate=estimateService(c,month);
+  const monthly=convert(estimate.total,rateFor(details,c.currency,month));
+  const annual=Array.from({length:12},(_,index)=>estimateService(c,nextMonth(month,index)).total).reduce((a,b)=>a+b,0n);
+  const currencyCode=details.project.currency;
+  const records=details.records.filter(row=>row.service_id===id);
+  const paid=records.find(row=>row.month===month)?.paid;
+  return `<dl class="entry-summary">
+   <div><dt>Provider</dt><dd data-user-content>${esc(c.provider)}</dd></div>
+   <div><dt>Plan name</dt><dd data-user-content>${esc(c.plan||'—')}</dd></div>
+   <div><dt>Current monthly estimate</dt><dd><bdi>${fmt(estimate.total,c.currency)}</bdi>
+    ${c.currency===currencyCode?'':monthly===null?'<small>Exchange rate required</small>':`<small><bdi>${fmt(monthly,currencyCode)}</bdi></small>`}</dd></div>
+   <div><dt>12-month forecast</dt><dd><bdi>${fmt(annual,c.currency)}</bdi></dd></div>
+  </dl>
+  ${c.notes?`<p data-user-content>${esc(c.notes)}</p>`:''}
+  ${c.metrics.length?`<details><summary>Usage and limits</summary>
+   <ul>${c.metrics.map(metric=>{const usage=usageCost(metric);return `<li><bdi data-user-content>${esc(metric.unit)}</bdi> ·
+    <bdi>${esc(metric.current)} / ${esc(metric.monthly)}</bdi> · <bdi>${fmt(usage.charge,c.currency)}</bdi>
+    · <span>Remaining allowance</span> <bdi>${(Number(usage.remaining)/10000).toLocaleString(locale())}</bdi></li>`;}).join('')}</ul></details>`:''}
+  <details><summary>Expense history</summary><ul>${records.map(row=>{
+   const snap=row.snapshot;
+   const value=reportingAmount(details,row);
+   return `<li><bdi>${row.month}</bdi> · <span>${row.paid?'Paid':'Unpaid'}</span>
+    · <bdi>${value===null?'—':fmt(value,currencyCode)}</bdi>
+    ${row.paid?`<button type="button" data-correct-payment="${id}" data-record-month="${row.month}">Correct payment</button>`:''}</li>`;
+  }).join('')||'<li>No saved monthly records.</li>'}</ul></details>
+  <div class="project-toolbar project-detail-actions">
+   ${archived?'':`<button type="button" class="primary" data-service-edit="${id}">Edit service</button>
+    ${paid?'':`<button type="button" data-record-edit="${id}">Monthly record</button>`}
+    <button type="button" data-service-duplicate="${id}">Duplicate</button>
+    <button type="button" data-archive-service="${id}">Archive</button>`}
+   ${monthly===null?`<button type="button" data-project-tab="rates" data-rate-source="${esc(c.currency)}">Manage exchange rates</button>`:''}
+  ${c.website?`<a class="site-button" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Provider website</a>`:''}
+  </div>`;
+ }
  async function guarded(work,where=root){
   try{await work();}catch(error){
-   const target=where.querySelector('.form-error')??root.querySelector('[data-project-status]');
+   const target=where===root?root.querySelector('[data-project-status]'):where.querySelector('.form-error');
    if(target)target.textContent=translate(error.message);
    else if(root.isConnected)root.textContent=translate(error.message);
   }
  }
  function showDialog(title,content){
   dialog.innerHTML=`<div class="project-dialog"><div class="dialog-heading"><h2>${title}</h2><button type="button" data-close-expense aria-label="Close">×</button></div>${content}</div>`;
-  dialog.showModal();
+  if(!dialog.open)dialog.showModal();
  }
  function syncBilling(){
   const form=dialog.querySelector('[data-service-form]');
@@ -345,6 +407,7 @@ export async function openProjectExpenses(root,api){
   const base=form.querySelector('[data-billing-base]');
   custom.hidden=billing!=='custom';
   base.hidden=['free','paygo','usage'].includes(billing);
+  if(['usage','paygo','hybrid'].includes(billing))form.querySelector('[data-usage-details]').open=true;
   if(billing==='once')base.querySelector('[name=renewalPrice]').closest('label').hidden=true;
   else base.querySelector('[name=renewalPrice]').closest('label').hidden=false;
  }
@@ -395,9 +458,25 @@ export async function openProjectExpenses(root,api){
  root.onclick=event=>{
   const button=event.target.closest('button');
   if(!button)return;
-  const matched=details?.services.find(item=>item.id===Number(button.dataset.serviceEdit??button.dataset.serviceDuplicate??button.dataset.recordEdit??button.dataset.archiveService));
+  const matched=details?.services.find(item=>item.id===Number(button.dataset.serviceDetails??button.dataset.serviceEdit??button.dataset.serviceDuplicate??button.dataset.recordEdit??button.dataset.archiveService));
+  if(button.hasAttribute('data-project-tab')){
+   activeTab=button.dataset.projectTab;
+   detailsId=null;
+   if(dialog.open)dialog.close();
+   render();
+   const rateForm=root.querySelector('[data-rate-form]');
+   if(rateForm&&button.dataset.rateSource){
+    rateForm.elements.source.value=button.dataset.rateSource;
+    rateForm.elements.rate.focus();
+   }else root.querySelector(`.project-tabs [data-project-tab="${activeTab}"]`)?.focus();
+  }
+  if(button.matches('[data-more-services]')){displayCount+=20;renderServiceRows();}
+  if(button.matches('[data-service-details]')&&matched){
+   detailsId=matched.id;
+   showDialog('Service details',serviceDetails(matched));
+  }
   if(button.matches('[data-project-new]'))showDialog('New project',projectForm());
-  if(button.matches('[data-close-expense]'))dialog.close();
+  if(button.matches('[data-close-expense]')){detailsId=null;dialog.close();}
   if(button.matches('[data-service-new],[data-service-edit],[data-service-duplicate]')){
    serviceDraft=button.hasAttribute('data-service-edit')?matched.id:null;
    showDialog(serviceDraft?'Edit service':'Add service',serviceEditor(matched,details.project.currency,selectedMonth));
@@ -420,7 +499,8 @@ export async function openProjectExpenses(root,api){
    showDialog('Monthly record',recordForm(details,item,selectedMonth));
    syncPayment(dialog.querySelector('[data-record-form]'),true);
   }
-  if(button.matches('[data-archive-service]'))void guarded(async()=>{
+  if(button.matches('[data-archive-service]')&&confirm(translate('Archive this service? Its payment history will stay available.')))void guarded(async()=>{
+   detailsId=null;
    await request(projectId+'/services/'+matched.id,'PUT',{archived:true});await update();
   });
   if(button.matches('[data-copy-month]'))void guarded(async()=>{
@@ -464,10 +544,13 @@ export async function openProjectExpenses(root,api){
     }
     if(dialog.open)dialog.close();
     await update();
+    notify('Changes saved');
+    const item=details?.services.find(service=>service.id===detailsId);
+    if(item&&root.isConnected)showDialog('Service details',serviceDetails(item));
    }finally{button.disabled=false;}
   },form);
  };
  ({projects}=await api(endpoint+'projects'));
- projectId=projects[0]?.id;
+ if(!projects.some(project=>project.id===projectId))projectId=projects[0]?.id;
  await update();
 }

@@ -360,6 +360,17 @@ Payment changed. Refresh and try again.|بيانات الدفعة اتغيرت. 
 Budget not set|الميزانية غير محددة
 Use the selected month’s rate for missing forecast months|استخدم سعر صرف الشهر المحدد لشهور التقدير اللي سعر صرفها ناقص
 Reporting totals can be incomplete when an exchange rate is missing. Original amounts remain visible.|الإجمالي بعملة التقرير ممكن يكون ناقص لو سعر الصرف غير مسجّل. المبالغ الأصلية ظاهرة بعملتها.
+Section navigation|أقسام الصفحة
+Project expense sections|أقسام مصاريف المشروع
+Financial results|النتائج المالية
+Cost and budget breakdown|تفاصيل التكاليف والميزانية
+Manage exchange rates|إدارة أسعار الصرف
+Search services|ابحث في الخدمات
+No matching services.|مفيش خدمات مطابقة للبحث.
+Show more services|عرض خدمات أكتر
+Fees, taxes and discounts|الرسوم والضرائب والخصومات
+Changes saved|تم حفظ التغييرات
+Archive this service? Its payment history will stay available.|هل تريد أرشفة الخدمة؟ سجل دفعاتها هيفضل متاح.
 Store policies|سياسات المتجر
 Save assistant information|حفظ معلومات المساعد
 Assistant information saved|تم حفظ معلومات المساعد

@@ -54,7 +54,7 @@ export function todayActions(data){
    <div class="attention-list">
     <button type="button" data-go="warehouse" data-stock-attention data-jump="warehouse-stock"><span>Low-stock products</span><strong>${number(attention)}</strong></button>
     <button type="button" data-go="inbox" data-open-needs-reply><span>Conversations waiting for a reply</span><strong>${number(replies)}</strong></button>
-    <button type="button" data-go="expenses" data-month-target data-jump="business-target"><span>Monthly revenue still needed</span>
+    <button type="button" data-go="targets" data-month-target data-jump="business-target"><span>Monthly revenue still needed</span>
     <strong>${target?.amount>0?usd(Math.max(0,target.amount-sales.revenue)):'No sales target set'}</strong></button>
    </div></section>`;
 }
@@ -276,9 +276,7 @@ export function expensePage(data, esc, year, period){
     <button class="primary" type="button" data-section="business-expense">Record expense</button>
     <button type="button" data-section="expense-ledger">Expense entries</button>
     <button type="button" data-download-finance>Download period report</button>
-    <button type="button" data-section="business-target">Sales targets</button>
-    <button type="button" data-section="product-targets">Product targets</button>
-    <button type="button" data-section="product-profit">Profit by product</button>
+    <button type="button" data-go="profile" data-jump="product-profit">Profit by product</button>
     <button type="button" data-section="expense-breakdown">Spending breakdown</button>
   </div>
   <section class="card recent business-card" aria-labelledby="add-expense-title">
@@ -299,9 +297,6 @@ export function expensePage(data, esc, year, period){
     </form>
   </section>
   ${expenseLedger(data,esc,report,allCategories)}
-  ${salesTargets(data,esc,year,period)}
-  ${productGoals(data,esc,year,period)}
-  ${productProfit(data,esc,period)}
   <section class="card recent business-card" id="expense-breakdown">
     <div class="card-head"><div><h2>Spending breakdown</h2></div></div>
     <div class="metrics">${metric('Already in product costs',usd(report.includedCosts))}
@@ -499,12 +494,12 @@ export function businessProfile(data, esc, year, period) {
   const report = financials(data, period);
   const margins = reportMargins(report);
   return `
-  <div class="heading"><h1>Business profile</h1><p>Manage products, warehouse movements, expenses and sales targets.</p></div>
+  <div class="heading"><h1>Profit &amp; loss</h1></div>
   ${starterTasks(data)}
   <div class="page-actions"><button type="button" data-go="warehouse">Open warehouse ↗</button>
   <button type="button" data-go="pricing">Product pricing</button></div>
   <section class="card recent business-card">
-    <div class="card-head"><div><h2>Profit & loss</h2><p>Based on paid sales, recorded expenses and inventory write-offs. ${currency} · ${esc(data.settings?.time_zone??'Africa/Cairo')}.</p></div>
+    <div class="card-head"><div><h2>Financial results</h2><p>Based on paid sales, recorded expenses and inventory write-offs. ${currency} · ${esc(data.settings?.time_zone??'Africa/Cairo')}.</p></div>
     <div class="report-toolbar">${periodControls(year,period)}<button type="button" data-download-finance>Download period report</button></div></div>
     <div class="metrics">
       ${metric('Sales revenue', usd(report.revenue), `${report.units} paid units`)}
@@ -523,8 +518,6 @@ export function businessProfile(data, esc, year, period) {
   </section>
 
 
-  ${salesTargets(data,esc,year,period)}
-  ${productGoals(data,esc,year,period)}
   ${productProfit(data,esc,period)}
   `;
 }

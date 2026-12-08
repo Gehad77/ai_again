@@ -167,12 +167,15 @@ export async function projectExpenseRoutes(req,res,route,{body,invalid,json}){
    }catch(error){return invalid(error.message);}
    const rateMonth=input.rateMonth||input.month;
    if(!monthValid(rateMonth)||rateMonth>input.month)return invalid('Select the expense month or a previous exchange rate.');
-   const findRate=async(source,month)=>source===project.currency?'1':(await client.query(`SELECT rate FROM project_exchange_rates
-     WHERE project_id=$1 AND month=$2 AND source=$3 AND target=$4`,[projectId,month,source,project.currency])).rows[0]?.rate??null;
    const source=paymentCurrency??config.currency;
-   const rate=await findRate(source,rateMonth);
+   const sources=[...new Set([source,config.currency])].filter(code=>code!==project.currency);
+   const {rows:rates}=sources.length?await client.query(`SELECT source,month,rate FROM project_exchange_rates
+    WHERE project_id=$1 AND target=$2 AND source=ANY($3::text[]) AND month=ANY($4::text[])`,
+    [projectId,project.currency,sources,[input.month,rateMonth]]):{rows:[]};
+   const findRate=(code,month)=>code===project.currency?'1':rates.find(row=>row.source===code&&row.month===month)?.rate??null;
+   const rate=findRate(source,rateMonth);
    if((paid||input.rateMonth)&&rate===null)return invalid('Enter an exchange rate or select a previous rate.');
-   const estimateRate=source===config.currency?rate:await findRate(config.currency,input.month);
+   const estimateRate=source===config.currency?rate:findRate(config.currency,input.month);
    const converted=convert(paid?decimal(actual):estimate,rate);
    const convertedValue=converted===null?null:String(converted);
    let snapshot={config,usage,extra,estimate:String(estimate),actual,paymentCurrency,paymentDate,notes,rate,estimateRate,

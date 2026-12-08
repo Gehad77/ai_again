@@ -1,4 +1,3 @@
-import {openProjectExpenses} from './project-expenses-view.js';
 import {overview} from './overview.js';
 import { contextGuide, guidePage } from './guide.js';
 import { currency, formatMoney, language, localize, locale, setCurrency, setLanguage, translate } from './i18n.js';
@@ -8,7 +7,13 @@ import { analyze } from './analytics.js';
 const workspacePath=location.pathname.match(/^\/w\/[^/]+/)?.[0]??'';
 const staticSite=location.hostname.endsWith('github.io');
 const icons={'project-expenses':'▤',targets:'◉',overview:'◫',inbox:'▤',customers:'♧',products:'◇',profile:'▧',expenses:'▤',orders:'▤',cash:'↔',pricing:'≈',warehouse:'▧',analytics:'▥',integrations:'⌘',insights:'▥',taxes:'◇',guide:'?',settings:'⚙'};
-let state={page:location.hash==='#expenses'||location.hash==='#business-expense'?'expenses':['#settings','#taxes','#guide','#pricing','#warehouse','#cash','#orders','#targets','#integrations','#project-expenses'].includes(location.hash)?location.hash.slice(1):location.hash==='#business-warehouse'?'warehouse':['#profile','#business-target'].includes(location.hash)?'profile':'overview',filter:'All channels',search:'',selected:1,data:null,businessYear:businessDate().slice(0,4),businessPeriod:businessDate().slice(0,7)};
+const legacyPages={'business-expense':'expenses','business-warehouse':'warehouse','business-target':'targets','product-targets':'targets','product-profit':'profile'};
+const pageFromLocation=()=>{
+ const key=location.hash.slice(1);
+ return Object.hasOwn(legacyPages,key)?legacyPages[key]:Object.hasOwn(icons,key)?key:'overview';
+};
+let state={page:pageFromLocation(),filter:'All channels',search:'',selected:1,data:null,businessYear:businessDate().slice(0,4),businessPeriod:businessDate().slice(0,7)};
+const projectContext={};
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(url,options)=>{const r=await fetch(workspacePath+url,options);const d=await r.json();if(!r.ok)throw Error(d.error);return d;};
 const toast=t=>{$('#toast').textContent=translate(t);$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),3000);};
@@ -270,24 +275,34 @@ async function refreshInbox(manual=false){
  }catch(error){if(manual)toast(error.message);}
  finally{refreshingInbox=false;}
 }
-const navigationGroups = [
- ['Dashboard', ['overview']],
- ['Sales and customers', ['inbox','orders','customers','insights']],
- ['Inventory', ['products','warehouse','analytics']],
- ['Accounts', ['profile','expenses','project-expenses','targets','cash','taxes']],
- ['Tools and settings', ['pricing','guide','integrations','settings']]
+const navigationGroups=[
+ ['Overview',['overview']],
+ ['Sales and customers',['inbox','orders','customers','insights']],
+ ['Inventory',['products','warehouse','analytics','pricing']],
+ ['Accounts',['profile','expenses','project-expenses','targets','cash','taxes']],
+ ['Settings',['settings','integrations','guide']]
 ];
 
-const pageLabels={'project-expenses':'Project Expenses & Subscriptions',profile:'Business profile',integrations:'Social accounts',insights:'Customer insights',guide:'Business guide',pricing:'Product pricing',cash:'Cash flow',warehouse:'Stock movements',inbox:'Messages',overview:'Overview'};
+const pageLabels={
+ 'project-expenses':'Project Expenses & Subscriptions',profile:'Profit & loss',integrations:'Sales channels',
+ insights:'Customer insights',guide:'Business guide',pricing:'Product pricing',cash:'Cash flow',warehouse:'Stock movements',
+ inbox:'Messages',overview:'Overview'
+};
 const pageLabel=page=>pageLabels[page]??page[0].toUpperCase()+page.slice(1);
+const navLink=(page,label,active,className,count=0)=>`<a href="#${page}" data-go="${page}" class="${className}${active?' active':''}"
+ ${active?'aria-current="page"':''}>${label}${count?`<span class="nav-count">${count.toLocaleString(locale())}</span>`:''}</a>`;
 
 function navigation(){
- const counts={inbox:state.data.conversations.filter(chat=>chat.status==='Needs reply').length,orders:(state.data.orders??[]).filter(order=>order.status==='Pending').length};
- return navigationGroups.map(([label,pages])=>`<section class="nav-group">
- ${pages[0]==='overview'?'':`<h2>${label}</h2>`}
- ${pages.map(page=>`<button type="button" data-go="${page}" class="nav-item ${state.page===page?'active':''}"
- ${state.page===page?'aria-current="page"':''}><span aria-hidden="true">${icons[page]}</span>${pageLabel(page)}${counts[page]?`<span class="nav-count">${counts[page].toLocaleString(locale())}</span>`:''}</button>`).join('')}
- </section>`).join('');
+ const pending=state.data.conversations.filter(chat=>chat.status==='Needs reply').length+(state.data.orders??[]).filter(order=>order.status==='Pending').length;
+ return navigationGroups.map(([label,pages])=>navLink(pages[0],
+  `<span aria-hidden="true">${icons[pages[0]]}</span><span>${label}</span>`,pages.includes(state.page),'nav-item',pages.includes('inbox')?pending:0)).join('');
+}
+
+function sectionNavigation(){
+ const [,pages]=navigationGroups.find(([,items])=>items.includes(state.page))??[null,[]];
+ if(pages.length<2)return '';
+ return `<nav class="workspace-section-nav" aria-label="Section navigation">${pages.map(page=>
+  navLink(page,pageLabel(page),page===state.page,'site-button')).join('')}</nav>`;
 }
 
 function render(){
@@ -305,16 +320,26 @@ function render(){
  </aside>
  <div class="main">
   <header><div class="page-path">${pageLabel(state.page)}</div>
-   <div class="header-right">${workspacePath?`<a href="${workspacePath}/shop" target="_blank" rel="noopener">Open storefront ↗</a>`:'<a href="/start-store">Create a store</a>'}<button class="primary" data-create="product">+ Add product</button></div></header>
+   <div class="header-right">${workspacePath?`<a href="${workspacePath}/shop" target="_blank" rel="noopener">Open storefront ↗</a>`:'<a href="/start-store">Create a store</a>'}${state.page==='overview'?'<button class="primary" data-create="product">+ Add product</button>':''}</div></header>
+  ${sectionNavigation()}
   <main id="page">${state.page==='project-expenses'?'<div id="project-expenses-page"><p role="status">Loading…</p></div>':state.page==='overview'?overview(state.data,esc):state.page==='products'?products():state.page==='orders'?ordersPage():state.page==='targets'?targetsPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='profile'?businessProfile(state.data,esc,state.businessYear,state.businessPeriod):state.page==='expenses'?expensePage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='customers'?customers():state.page==='analytics'?analytics():state.page==='integrations'?integrations():state.page==='insights'?customerAnalytics():state.page==='settings'?settings():state.page==='cash'?cashPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='pricing'?pricingPage(state.data,esc):state.page==='warehouse'?warehousePage(state.data,esc):state.page==='taxes'?taxPage(state.data,esc,state.businessYear,state.businessPeriod):state.page==='guide'?guidePage():''}</main>
  </div>`;
  if(state.page==='project-expenses'){
   const projectPage=$('#project-expenses-page');
-  openProjectExpenses(projectPage,api).catch(error=>{if(projectPage.isConnected)projectPage.textContent=translate(error.message);});
+  import('./project-expenses-view.js').then(({openProjectExpenses})=>{
+   if(projectPage.isConnected)return openProjectExpenses(projectPage,api,projectContext,toast);
+  }).catch(error=>{if(projectPage.isConnected)projectPage.textContent=translate(error.message);});
  }else if(state.page==='inbox')inbox().catch(e=>toast(e.message));
  else addContextGuide(state.page);
  bind();
 }
+window.addEventListener('hashchange',()=>{
+ if(!state.data)return;
+ const page=pageFromLocation();
+ if(page!==state.page){state.page=page;render();}
+ const anchor=location.hash.slice(1);
+ if(Object.hasOwn(legacyPages,anchor))jumpToSection(anchor);
+});
 function addContextGuide(page){
  $('#page .heading')?.insertAdjacentHTML('afterend',contextGuide(page));
 }
@@ -474,7 +499,7 @@ if(go.hasAttribute('data-open-needs-reply')){
 if(go.hasAttribute('data-month-target')){
  state.businessPeriod=businessDate(undefined,state.data.settings?.time_zone).slice(0,7);
  state.businessYear=state.businessPeriod.slice(0,4);
-}history.replaceState(null,'',location.pathname+location.search+(['profile','expenses','settings','taxes','guide','warehouse','pricing','cash','orders','targets','integrations','project-expenses'].includes(state.page)?'#'+state.page:''));state.search='';state.filter='All channels';render();if(go.dataset.expenseCategory){
+}history.replaceState(null,'',location.pathname+location.search+(state.page==='overview'?'':'#'+state.page));state.search='';state.filter='All channels';render();if(go.dataset.expenseCategory){
  const category=$('#business-expense').elements.category;
  category.value=go.dataset.expenseCategory;
  category.dispatchEvent(new Event('input'));
@@ -700,7 +725,7 @@ function bindBusinessProfile(){
  const download=$('[data-download-finance]');
  if(download)download.onclick=()=>downloadFinanceReport();
 
- target.elements.period.onchange=()=>{
+ if(target)target.elements.period.onchange=()=>{
   state.businessPeriod=target.elements.period.value;
   render();
  };
@@ -880,6 +905,8 @@ async function boot(){
   state.businessPeriod=defaultReportPeriod(state.data.settings);
   state.businessYear=state.businessPeriod.slice(0,4);
   render();
+  const anchor=location.hash.slice(1);
+  if(Object.hasOwn(legacyPages,anchor))jumpToSection(anchor);
  }catch(e){$('#app').innerHTML='<main><h1>Unable to load your workspace</h1><p>Check that the backend is running, then refresh.</p></main>';}
 }
 setLanguage(language);
